@@ -160,7 +160,7 @@ watch(
 .space-usage-card:hover {
   transform: translateY(-1px);
   border-color: var(--ds-accent-soft);
-  box-shadow: 0 6px 18px rgba(45, 33, 20, 0.08);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .space-usage-card.is-compact {

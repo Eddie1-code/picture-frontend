@@ -353,7 +353,7 @@ onUnmounted(() => {
   height: 44px;
   font-weight: 600;
   border-radius: var(--ds-radius-md);
-  box-shadow: 0 2px 10px rgba(139, 115, 85, 0.22);
+  box-shadow: var(--ds-shadow-sm);
 }
 
 :deep(.batch-input-keyword.ant-input) {

@@ -266,22 +266,21 @@ onMounted(() => {
 }
 
 .picture-search-form__input,
-.picture-search-form__input--lg,
 .picture-search-form__tags,
 .picture-search-form__format {
-  width: 160px;
+  width: clamp(150px, 16vw, 176px);
 }
 
 .picture-search-form__input--lg {
-  width: 200px;
+  width: clamp(176px, 20vw, 224px);
 }
 
 .picture-search-form__range {
-  width: 360px;
+  width: clamp(288px, 36vw, 376px);
 }
 
 .picture-search-form__number {
-  width: 120px;
+  width: clamp(104px, 12vw, 132px);
 }
 
 .picture-search-form__ops {

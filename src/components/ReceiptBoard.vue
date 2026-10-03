@@ -617,7 +617,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
   background: linear-gradient(180deg, rgba(139, 115, 85, 0.22), rgba(139, 115, 85, 0.08));
   border-radius: 4px 4px 0 0;
-  box-shadow: 0 2px 6px rgba(75, 51, 30, 0.12);
+  box-shadow: var(--ds-shadow-sm);
 }
 
 .receipt-pin .pin-dot {
@@ -690,7 +690,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, #fefcf7, #f6f1e6);
   font-family: 'Courier New', ui-monospace, monospace;
   color: #2a2620;
-  box-shadow: 0 10px 24px rgba(75, 51, 30, 0.14);
+  box-shadow: var(--ds-shadow-md);
   border-radius: 2px;
   overflow: hidden;
 }

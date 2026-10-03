@@ -578,7 +578,7 @@ const doShare = () => {
   height: 44px !important;
   font-weight: 600;
   border-radius: var(--ds-radius-md) !important;
-  box-shadow: 0 2px 10px var(--ds-accent-glow);
+  box-shadow: var(--ds-shadow-sm);
 }
 
 .picture-detail-actions-row {

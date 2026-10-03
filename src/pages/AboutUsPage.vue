@@ -519,7 +519,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 
 .feature-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgba(45, 33, 20, 0.08);
+  box-shadow: var(--ds-shadow-lg);
   border-color: transparent;
 }
 
@@ -537,7 +537,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
   color: #fff;
   font-size: 20px;
   margin-bottom: 16px;
-  box-shadow: 0 10px 24px rgba(139, 115, 85, 0.2);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .feature-title {
@@ -682,7 +682,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
   color: #fff;
   font-size: 36px;
   flex-shrink: 0;
-  box-shadow: 0 14px 32px rgba(139, 115, 85, 0.28);
+  box-shadow: var(--ds-shadow-md);
 }
 
 .author-body {

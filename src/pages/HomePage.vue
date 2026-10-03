@@ -28,7 +28,7 @@
       </a-tabs>
       <div class="tag-bar">
         <span class="tag-label">标签</span>
-        <a-space :size="[0, 8]" wrap>
+        <a-space :size="[12, 8]" wrap>
           <a-checkable-tag
             v-for="(tag, index) in tagList"
             :key="tag"
@@ -43,24 +43,16 @@
     </div>
 
     <div class="home-list-stage">
-      <PictureList layout="grid" :dataList="dataList" :loading="loading" />
+      <PictureList layout="waterfall" :dataList="dataList" :loading="loading" />
     </div>
 
-    <div class="pagination-wrap ds-pagination-bar">
-      <a-pagination
-        v-model:current="searchParams.current"
-        v-model:pageSize="searchParams.pageSize"
-        :total="total"
-        :show-size-changer="true"
-        :show-total="(t) => `共 ${t} 张`"
-        @change="onPageChange"
-      />
-    </div>
+    <div ref="sentinelRef" class="load-sentinel" aria-hidden="true" />
+    <div v-if="loadingMore" class="load-hint">加载中…</div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import {
   listPictureTagCategoryUsingGet,
   listPictureVoByPageUsingPost,
@@ -68,15 +60,23 @@ import {
 import { message } from 'ant-design-vue'
 import PictureList from '@/components/PictureList.vue'
 
+// 每批张数（内部固定，不暴露给用户）
+// 注意：后端 listPictureVOByPageWithCache 限制 pageSize ≤ 20（PictureServiceImpl.java:696），超过会报参数错误
+const PAGE_SIZE = 20
+// 距底部该距离时预取下一批
+const PREFETCH_PX = 600
+
 // 定义数据
 const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
 const loading = ref(true)
+const loadingMore = ref(false)
+const finished = ref(false)
 
 // 搜索条件
 const searchParams = reactive<API.PictureQueryRequest>({
   current: 1,
-  pageSize: 10,
+  pageSize: PAGE_SIZE,
   sortField: 'createTime',
   sortOrder: 'descend',
 })
@@ -86,17 +86,8 @@ const selectedCategory = ref<string>('all')
 const tagList = ref<string[]>([])
 const selectedTagList = ref<boolean[]>([])
 
-// 分页参数
-const onPageChange = (page: number, pageSize: number) => {
-    searchParams.current = page
-    searchParams.pageSize = pageSize
-    fetchData()
-}
-
-// 获取数据
-const fetchData = async () => {
-  loading.value = true
-  // 转换搜索参数
+// 转换搜索参数
+const buildParams = () => {
   const params = {
     ...searchParams,
     tags: [] as string[],
@@ -106,25 +97,63 @@ const fetchData = async () => {
   }
   selectedTagList.value.forEach((useTag, index) => {
     if (useTag) {
-      //params.tags.push(tagList.value[index])
       params.tags.push(tagList.value[index])
     }
   })
-  const res = await listPictureVoByPageUsingPost(params)
+  return params
+}
+
+// 条件变更 / 首屏：重置列表
+const fetchData = async () => {
+  loading.value = true
+  finished.value = false
+  searchParams.current = 1
+  const res = await listPictureVoByPageUsingPost(buildParams())
   if (res.data.data) {
     dataList.value = res.data.data.records ?? []
     total.value = res.data.data.total ?? 0
+    finished.value = dataList.value.length >= total.value
   } else {
     message.error('获取数据失败，' + res.data.message)
   }
   loading.value = false
+  ensureFilled()
 }
 
+// 追加下一批
+const loadMore = async () => {
+  if (loading.value || loadingMore.value || finished.value) {
+    return
+  }
+  loadingMore.value = true
+  searchParams.current = (searchParams.current ?? 1) + 1
+  const res = await listPictureVoByPageUsingPost(buildParams())
+  if (res.data.data) {
+    const records = res.data.data.records ?? []
+    dataList.value.push(...records)
+    total.value = res.data.data.total ?? total.value
+    finished.value = records.length === 0 || dataList.value.length >= total.value
+  } else {
+    message.error('获取数据失败，' + res.data.message)
+  }
+  loadingMore.value = false
+  ensureFilled()
+}
+
+// 内容不足一屏时哨兵会一直留在视口内、不再触发 observer 回调，这里主动补一次
+const ensureFilled = async () => {
+  await nextTick()
+  const el = sentinelRef.value
+  if (!el || finished.value) {
+    return
+  }
+  if (el.getBoundingClientRect().top < window.innerHeight + PREFETCH_PX) {
+    loadMore()
+  }
+}
 
 //搜索
 const doSearch = () => {
-  // 重置搜索条件
-  searchParams.current = 1
   fetchData()
 }
 
@@ -140,14 +169,30 @@ const getTagCategoryOptions = async () => {
   }
 }
 
+const sentinelRef = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
 
-onMounted(() => {
+onMounted(async () => {
   getTagCategoryOptions()
+  fetchData()
+  await nextTick()
+  if (!sentinelRef.value) {
+    return
+  }
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries[0]?.isIntersecting) {
+        loadMore()
+      }
+    },
+    { rootMargin: `${PREFETCH_PX}px 0px` },
+  )
+  observer.observe(sentinelRef.value)
 })
 
-// 页面加载时请求一次
-onMounted(() => {
-  fetchData()
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
 })
 </script>
 
@@ -262,32 +307,39 @@ onMounted(() => {
 }
 
 :deep(.filter-tag) {
-  border-radius: 999px !important;
-  padding: 2px 12px;
+  border-radius: 0 !important;
+  padding: 2px 6px;
   font-size: 13px;
-  border: 1px solid var(--ds-border-strong) !important;
-  background: var(--ds-bg-elevated) !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ds-text-secondary) !important;
+  transition: color 0.2s ease;
+}
+
+:deep(.filter-tag:hover) {
+  color: var(--ds-text-primary) !important;
 }
 
 :deep(.filter-tag.ant-tag-checkable-checked) {
   color: var(--ds-accent-deep) !important;
-  border-color: var(--ds-accent) !important;
-  background: var(--ds-accent-soft) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--ds-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .home-list-stage {
   min-height: 120px;
 }
 
-.pagination-wrap {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 28px;
-  padding-top: 8px;
+.load-sentinel {
+  height: 1px;
 }
 
-:deep(.pagination-wrap .ant-pagination) {
-  flex-wrap: wrap;
-  row-gap: 8px;
+.load-hint {
+  padding: 24px 0 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ds-text-muted);
 }
 </style>

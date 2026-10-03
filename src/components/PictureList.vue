@@ -15,6 +15,7 @@
               :can-edit="canEdit"
               :can-delete="canDelete"
               :natural-height="false"
+              :show-meta="true"
               @card-click="doClickPicture"
               @search="doSearch"
               @share="doShare"
@@ -43,6 +44,7 @@
                 :can-edit="canEdit"
                 :can-delete="canDelete"
                 :natural-height="true"
+                :show-meta="false"
                 @card-click="doClickPicture"
                 @search="doSearch"
                 @share="doShare"
@@ -150,13 +152,10 @@ const columnCount = computed(() => {
 function estimateHeight(picture: API.PictureVO, colW: number): number {
   const w = picture.picWidth
   const h = picture.picHeight
-  let imgH: number
   if (w && h && w > 0 && h > 0) {
-    imgH = (colW / w) * h
-  } else {
-    imgH = colW * 1.15
+    return (colW / w) * h
   }
-  return imgH + 118
+  return colW * 1.15
 }
 
 const columnItems = computed(() => {
@@ -169,7 +168,7 @@ const columnItems = computed(() => {
     return Array.from({ length: Math.max(n, 1) }, () => [] as API.PictureVO[])
   }
   const totalW = Math.max(containerWidth.value || 800, 320)
-  const colW = (totalW - 20 * (n - 1)) / n
+  const colW = (totalW - 16 * (n - 1)) / n
   const cols: API.PictureVO[][] = Array.from({ length: n }, () => [])
   const heights = Array(n).fill(0)
 
@@ -181,7 +180,7 @@ const columnItems = computed(() => {
       }
     }
     cols[minI].push(picture)
-    heights[minI] += estimateHeight(picture, colW) + 20
+    heights[minI] += estimateHeight(picture, colW) + 16
   }
   return cols
 })
@@ -241,7 +240,7 @@ const doShare = (picture: API.PictureVO, e: Event) => {
 .waterfall {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
 }
 
@@ -250,21 +249,10 @@ const doShare = (picture: API.PictureVO, e: Event) => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .waterfall__cell {
-  animation: tile-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes tile-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  min-width: 0;
 }
 </style>

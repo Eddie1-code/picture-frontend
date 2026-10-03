@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
   background: var(--ds-surface-elevated, #fff);
   color: var(--ds-text-primary);
   border: 1px solid var(--ds-border-subtle);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--ds-shadow-md);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
   color: #fff;
   border: none;
   cursor: pointer;
-  box-shadow: 0 12px 26px rgba(212, 165, 116, 0.38);
+  box-shadow: var(--ds-shadow-md);
   font-size: 22px;
   display: inline-flex;
   align-items: center;
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .fab-main:hover {
-  box-shadow: 0 14px 32px rgba(212, 165, 116, 0.48);
+  box-shadow: var(--ds-shadow-lg);
 }
 .fab-main.is-rotate {
   transform: rotate(45deg);
