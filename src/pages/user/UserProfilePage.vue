@@ -9,7 +9,7 @@
           <div class="profile-center">
             <div class="profile-name-row">
               <span class="profile-name">{{ user.userName || '未命名用户' }}</span>
-              <VipBadge v-if="user.userRole === 'vip'" class="vip-badge" :size="20" />
+              <VipBadge v-if="isUserVip" class="vip-badge" :size="20" />
               <AdminBadge v-else-if="user.userRole === 'admin'" class="vip-badge" :size="20" />
             </div>
             <div class="profile-sign">{{ user.personalSign || user.userProfile || '这个人很懒，还没有签名' }}</div>
@@ -106,7 +106,7 @@
                       </div>
                       <div v-if="isMe && pic.reviewStatus !== undefined" class="works-review">
                         <a-tag :color="reviewTagColor(pic.reviewStatus)">
-                          {{ PIC_REVIEW_STATUS_MAP[pic.reviewStatus] ?? '未知' }}
+                          {{ reviewStatusLabel(pic.reviewStatus) }}
                         </a-tag>
                         <a-tooltip v-if="pic.reviewMessage" :title="pic.reviewMessage">
                           <span class="works-review-msg">{{ pic.reviewMessage }}</span>
@@ -231,6 +231,7 @@ import FollowListPane from '@/components/FollowListPane.vue'
 import PostCard from '@/components/PostCard.vue'
 import VipBadge from '@/components/VipBadge.vue'
 import AdminBadge from '@/components/AdminBadge.vue'
+import { isVipActive } from '@/utils/vip.ts'
 import { PIC_REVIEW_STATUS_ENUM, PIC_REVIEW_STATUS_MAP } from '@/constants/picture.ts'
 import { listPostVoByPageUsingPost, type PostItem } from '@/api/post.ts'
 
@@ -245,6 +246,8 @@ const router = useRouter()
 const loginUserStore = useLoginUserStore()
 
 const user = ref<API.UserVO | null>(null)
+// 有效会员（vip 且未过期）才显示 VIP 徽章；管理员徽章仍按角色判断
+const isUserVip = computed(() => isVipActive(user.value))
 const stat = ref<{ followCount?: number; fansCount?: number; isFollowed?: boolean; isMutualFollow?: boolean }>({})
 const loading = ref(false)
 
@@ -512,6 +515,16 @@ function formatTime(t?: string | Date) {
   const d = new Date(s.includes('T') || s.includes('Z') ? s : s.replace(/-/g, '/'))
   if (isNaN(d.getTime())) return String(t)
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+}
+
+/**
+ * 审核状态文案。
+ * PIC_REVIEW_STATUS_MAP 是 { 0: ..., 1: ..., 2: ... } 这种字面量对象，
+ * 用 number 直接索引会报「没有匹配的索引签名」，这里收敛成一个函数处理。
+ */
+function reviewStatusLabel(status: number | undefined): string {
+  const map = PIC_REVIEW_STATUS_MAP as Record<number, string | undefined>
+  return (status === undefined ? undefined : map[status]) ?? '未知'
 }
 
 function reviewTagColor(status: number | undefined): string {
