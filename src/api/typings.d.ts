@@ -538,7 +538,6 @@ declare namespace API {
     userPassword?: string
     userProfile?: string
     userRole?: string
-    vipCode?: string
     vipExpireTime?: string
     vipNumber?: string
   }
@@ -1154,7 +1153,6 @@ declare namespace API {
     userPassword?: string
     userProfile?: string
     userRole?: string
-    vipCode?: string
     vipExpireTime?: string
     vipNumber?: string
   }
@@ -1245,13 +1243,7 @@ declare namespace API {
     userName?: string
     userProfile?: string
     userRole?: string
-    vipCode?: string
     vipExpireTime?: string
     vipNumber?: string
-  }
-
-  type VipExchangeRequest = {
-    userId?: number
-    vipCode?: string
   }
 }
