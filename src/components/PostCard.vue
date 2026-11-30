@@ -115,6 +115,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-cn'
 import { message, Modal } from 'ant-design-vue'
+import { asApiId } from '@/utils/id.ts'
 import {
   LikeOutlined,
   LikeFilled,
@@ -267,6 +268,11 @@ async function onToggleFavorite() {
 }
 
 function onDelete() {
+  const postId = props.post.id
+  if (postId == null) {
+    message.error('动态 ID 缺失，无法删除')
+    return
+  }
   Modal.confirm({
     title: '删除这条动态？',
     content: '删除后无法恢复。',
@@ -275,10 +281,10 @@ function onDelete() {
     cancelText: '取消',
     onOk: async () => {
       try {
-        const res = await deletePostUsingPost({ id: props.post.id })
+        const res = await deletePostUsingPost({ id: asApiId(postId) })
         if (res.data?.code === 0 && res.data.data) {
           message.success('已删除')
-          emit('deleted', props.post.id)
+          emit('deleted', postId)
         } else {
           throw new Error(res.data?.message || '删除失败')
         }

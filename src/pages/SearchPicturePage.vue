@@ -50,14 +50,15 @@ import {
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import { useRoute } from 'vue-router'
+import { queryToApiId } from '@/utils/id.ts'
 
 
 const route = useRoute()
+// route.query 是 LocationQueryValue，接口类型要求 number，这里做类型桥接
+
 
 // 图片 id
-const pictureId = computed(() => {
-  return route.query?.pictureId
-})
+const pictureId = computed(() => queryToApiId(route.query?.pictureId))
 
 const picture = ref<API.PictureVO>({})
 

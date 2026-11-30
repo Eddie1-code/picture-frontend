@@ -3,7 +3,9 @@
     <section class="space-head ds-texture-panel" aria-label="空间信息与操作">
       <div class="space-head__main">
         <p class="ds-hero-eyebrow">图库空间</p>
-        <h1 class="ds-page-title space-head__title">{{ space.spaceName }}（{{ SPACE_TYPE_MAP[space.spaceType] }}）</h1>
+        <h1 class="ds-page-title space-head__title">
+          {{ space.spaceName }}（{{ SPACE_TYPE_MAP[space.spaceType ?? SPACE_TYPE_ENUM.PRIVATE] }}）
+        </h1>
       </div>
       <div class="space-head__actions">
         <a-space size="middle" wrap>
@@ -33,7 +35,7 @@
           <a-tooltip :title="`占用空间 ${formatSize(space.totalSize)} / ${formatSize(space.maxSize)}`">
             <a-progress
               type="circle"
-              :percent="((space.totalSize * 100) / space.maxSize).toFixed(1)"
+              :percent="Number(usedPercent)"
               :size="42"
             />
           </a-tooltip>
@@ -80,6 +82,7 @@ import PictureList from '@/components/PictureList.vue'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
 import { BarChartOutlined, TeamOutlined } from '@ant-design/icons-vue'
 import { SPACE_PERMISSION_ENUM, SPACE_TYPE_ENUM, SPACE_TYPE_MAP } from '../constants/space.ts'
+import { asApiId } from '@/utils/id.ts'
 import { useRoute, useRouter } from 'vue-router'
 import { useSafeNavigate } from '@/utils/safeNavigate.ts'
 
@@ -108,12 +111,25 @@ const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDI
 const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
 const isTeamSpace = computed(() => Number(space.value.spaceType) === SPACE_TYPE_ENUM.TEAM)
 
+/**
+ * 空间占用百分比。
+ * totalSize / maxSize 在 VO 里都是可选字段，直接相除会在数据未加载时得到 NaN，
+ * 进度条会渲染异常，这里统一兜底为 0。
+ */
+const usedPercent = computed(() => {
+  const used = space.value.totalSize ?? 0
+  const max = space.value.maxSize ?? 0
+  if (max <= 0) {
+    return '0.0'
+  }
+  return ((used * 100) / max).toFixed(1)
+})
+
 // region  获取空间详情相关
 const fetchSpaceDetail = async () => {
   try {
     const res = await getSpaceVoByIdUsingGet({
-      id: props.id,
-      //id: typeof props.id === 'string' ? Number(props.id) : props.id,
+      id: asApiId(props.id),
     })
     if (res.data.code === 0 && res.data.data) {
       space.value = res.data.data
@@ -145,7 +161,7 @@ const searchParams = ref<API.PictureQueryRequest>({
 })
 
 // 分页参数
-const onPageChange = (page, pageSize) => {
+const onPageChange = (page: number, pageSize: number) => {
   searchParams.value.current = page
   searchParams.value.pageSize = pageSize
   fetchData()
@@ -165,8 +181,8 @@ const onSearch = (newSearchParams: API.PictureQueryRequest) => {
 const fetchData = async () => {
   loading.value = true
   // 转换搜索参数
-  const params = {
-    spaceId: props.id,
+  const params: API.PictureQueryRequest = {
+    spaceId: asApiId(props.id),
     ...searchParams.value,
   }
   const res = await listPictureVoByPageUsingPost(params)
@@ -218,7 +234,7 @@ const onColorChange = async (color: string) => {
   loading.value = true
   const res = await searchPictureByColorUsingPost({
     picColor: color,
-    spaceId: props.id,
+    spaceId: asApiId(props.id),
   })
   if (res.data.code === 0 && res.data.data) {
     const data = res.data.data ?? []

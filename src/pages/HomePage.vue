@@ -52,7 +52,7 @@
         v-model:pageSize="searchParams.pageSize"
         :total="total"
         :show-size-changer="true"
-        :show-total="(t) => `共 ${t} 张`"
+        :show-total="(t: number) => `共 ${t} 张`"
         @change="onPageChange"
       />
     </div>

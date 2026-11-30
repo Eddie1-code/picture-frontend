@@ -167,6 +167,7 @@ import {
 import { useRouter } from 'vue-router'
 import { useSafeNavigate } from '@/utils/safeNavigate.ts'
 import AdminBatchStrip from '@/components/AdminBatchStrip.vue'
+import { asApiId } from '@/utils/id.ts'
 
 const router = useRouter()
 const { go } = useSafeNavigate(router)
@@ -322,7 +323,7 @@ const batchDeleteSelected = async () => {
   const keys = [...selectedRowKeys.value]
   try {
     for (const id of keys) {
-      const res = await deleteSpaceUsingPost({ id })
+      const res = await deleteSpaceUsingPost({ id: asApiId(id) })
       if (res.data.code === 0) {
         ok++
       } else {
@@ -346,7 +347,7 @@ const doDelete = async (id: string) => {
   if (!id) {
     return
   }
-  const res = await deleteSpaceUsingPost({ id })
+  const res = await deleteSpaceUsingPost({ id: asApiId(id) })
   if (res.data.code === 0) {
     message.success('删除成功')
     // 刷新数据

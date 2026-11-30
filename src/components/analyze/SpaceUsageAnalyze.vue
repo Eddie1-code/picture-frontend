@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import { ref, watchEffect } from 'vue'
 import { getSpaceUsageAnalyzeUsingPost } from '@/api/spaceAnalyzeController.ts'
+import { asApiId } from '@/utils/id.ts'
 import { message } from 'ant-design-vue'
 import { formatSize } from '@/utils'
 
@@ -48,7 +49,7 @@ const fetchData = async () => {
   const res = await getSpaceUsageAnalyzeUsingPost({
     queryAll: props.queryAll,
     queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
+    spaceId: asApiId(props.spaceId),
   })
   if (res.data.code === 0 && res.data.data) {
     data.value = res.data.data
