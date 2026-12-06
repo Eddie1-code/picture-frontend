@@ -7,7 +7,7 @@
       <a-layout class="ds-main-row" has-sider>
         <GlobalSider class="sider" />
         <a-layout-content class="content">
-          <div class="content-inner">
+          <div class="content-inner" :class="{ 'content-inner--home': $route.path === '/' }">
             <router-view v-slot="{ Component, route }">
               <transition name="route-page" mode="out-in">
                 <div :key="route.fullPath" class="route-page-root">
@@ -28,12 +28,7 @@
           GitHub · EddieCww
         </a>
         <span class="footer-divider">|</span>
-        <a
-          class="footer-link"
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a class="footer-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">
           粤ICP备2025426176号-1
         </a>
       </a-layout-footer>
@@ -75,7 +70,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .ds-shell {
   min-height: 100vh;
-  background: var(--ds-bg-page);
+  background-color: var(--ds-bg-page);
+  background-image: var(--ds-page-ambient);
+  background-attachment: fixed;
 }
 
 .ds-main-row {
@@ -94,25 +91,29 @@ onBeforeUnmount(() => {
   padding-inline: 28px max(32px, calc(14px + env(safe-area-inset-right, 0px)));
   margin: 0;
   line-height: var(--ds-header-height);
-  background: rgba(255, 255, 255, 0.78) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* 与全站同一米色底：去掉半透明叠加，避免顶栏与内容区出现色差 */
+  background: var(--ds-bg-page) !important;
   border-bottom: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-sm);
+  box-shadow: none;
 }
 
 #basicLayout .content {
   padding: 24px 20px calc(24px + var(--ds-footer-height));
-  background:
-    radial-gradient(1000px 520px at 8% -8%, rgba(139, 115, 85, 0.07), transparent 55%),
-    radial-gradient(880px 480px at 92% 4%, rgba(180, 160, 130, 0.08), transparent 48%),
-    var(--ds-bg-page);
+  /* 透明以透出 .ds-shell 的米色氛围底，玻璃卡片才能模糊到下层 */
+  background: transparent;
 }
 
 .content-inner {
   max-width: var(--ds-content-max);
   margin: 0 auto;
   width: 100%;
+}
+
+/* 首页档案带需要通栏：先铺满内容区，图库再由 .ds-page 收回到 1320 */
+.content-inner--home {
+  max-width: none;
+  width: calc(100% + 40px);
+  margin-inline: -20px;
 }
 
 .route-page-root {
@@ -147,25 +148,29 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--ds-bg-page);
   border-top: 1px solid var(--ds-border-subtle);
-  font-size: 13px;
-  color: var(--ds-text-secondary);
+  font-size: 12px;
+  color: #aaa;
 }
 
 .footer-link {
-  color: var(--ds-text-secondary);
-  transition: color 0.2s ease;
+  color: #aaa;
+  transition: color 0.2s ease-in-out;
 }
 
 .footer-link:hover {
-  color: var(--ds-accent);
+  color: #666;
 }
 
 .footer-divider {
-  margin: 0 10px;
-  color: var(--ds-text-tertiary, #ccc);
+  margin: 0 8px;
+  color: #c9c4bc;
+}
+
+@media (max-width: 767px) {
+  #basicLayout .header {
+    padding-inline: 12px 16px;
+  }
 }
 </style>

@@ -22,19 +22,27 @@ dayjs.locale('zh-cn')
 
 const appLocale = zhCN
 
-/** 暖灰 + 青铜强调色，与 design-system.css 同步 */
+/** 暖米色表面 + 暖黑行动色 + 古铜点缀，与 design-system.css 同步 */
 const antdTheme: ThemeConfig = {
   token: {
-    colorPrimary: '#8b7355',
+    colorPrimary: '#17130f',
+    colorPrimaryHover: '#2c2825',
+    colorPrimaryActive: '#0f0c09',
+    colorTextLightSolid: '#fbfaf7',
     colorInfo: '#8b7355',
+    colorLink: '#6d5a43',
+    colorLinkHover: '#8b7355',
+    colorLinkActive: '#6d5a43',
     colorSuccess: '#5c7a5e',
     colorWarning: '#b8860b',
     colorError: '#a65d57',
+    colorErrorHover: '#b76b64',
     borderRadius: 10,
+    controlOutline: 'rgba(139, 115, 85, 0.18)',
     fontFamily:
       '"Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif',
-    colorBgLayout: '#ebe6e0',
-    colorBgContainer: '#f7f4f0',
+    colorBgLayout: '#f7f6f0',
+    colorBgContainer: '#fbfaf7',
     colorText: '#2c2825',
     colorTextSecondary: '#6b6560',
     colorBorder: 'rgba(44, 40, 37, 0.12)',
@@ -43,12 +51,13 @@ const antdTheme: ThemeConfig = {
   },
   components: {
     Layout: {
-      headerBg: 'rgba(247, 244, 240, 0.88)',
+      headerBg: 'rgba(247, 246, 240, 0.88)',
       bodyBg: 'transparent',
       footerBg: 'transparent',
     },
     Menu: {
-      itemSelectedBg: 'rgba(139, 115, 85, 0.1)',
+      /* 侧栏选中态改用「主题色图标 + 左侧竖线」，去掉灰底方块 */
+      itemSelectedBg: 'transparent',
       itemHoverBg: 'rgba(44, 40, 37, 0.04)',
       horizontalItemSelectedColor: '#6d5a43',
     },
@@ -56,12 +65,19 @@ const antdTheme: ThemeConfig = {
       paddingLG: 16,
     },
     Tabs: {
-      inkBarColor: '#8b7355',
-      itemSelectedColor: '#6d5a43',
-      itemColor: '#6b6560',
+      inkBarColor: '#17130f',
+      itemSelectedColor: '#17130f',
+      itemColor: '#8c8880',
     },
     Button: {
-      primaryShadow: '0 2px 0 rgba(139, 115, 85, 0.08)',
+      borderRadius: 999,
+      borderRadiusSM: 999,
+      borderRadiusLG: 999,
+    },
+    Table: {
+      rowHoverBg: 'rgba(241, 239, 232, 0.9)',
+      rowSelectedBg: 'rgba(139, 115, 85, 0.1)',
+      rowSelectedHoverBg: 'rgba(139, 115, 85, 0.14)',
     },
     Steps: {
       colorPrimary: '#8b7355',

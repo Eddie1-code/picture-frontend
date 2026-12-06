@@ -2,9 +2,10 @@
  * 暖灰意式高级感：石灰、燕麦、青铜强调色；纸感纹理与柔和动效。
  */
 :root {
-  --ds-bg-page: #ebe6e0;
-  --ds-bg-elevated: #f7f4f0;
-  --ds-bg-subtle: #f0ebe6;
+  /* 统一米色底：与首页档案带同源，消除列表页与首页的割裂感 */
+  --ds-bg-page: #f7f6f0;
+  --ds-bg-elevated: #fbfaf7;
+  --ds-bg-subtle: #f1efe8;
   --ds-card-face: linear-gradient(165deg, #faf8f5 0%, #f3efe9 55%, #ebe4dc 100%);
   --ds-border-subtle: rgba(44, 40, 37, 0.08);
   --ds-border-strong: rgba(44, 40, 37, 0.14);
@@ -22,6 +23,28 @@
   --ds-shadow-sm: 0 1px 2px rgba(44, 40, 37, 0.06);
   --ds-shadow-md: 0 10px 32px rgba(44, 40, 37, 0.09);
   --ds-shadow-lg: 0 22px 56px rgba(44, 40, 37, 0.12);
+  /* 毛玻璃表面：全站统一（白 62–78% + 12px 模糊 + 白色细边） */
+  --ds-glass-bg: rgba(255, 255, 255, 0.64);
+  --ds-glass-bg-soft: rgba(255, 255, 255, 0.52);
+  --ds-glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --ds-glass-border: rgba(255, 255, 255, 0.5);
+  --ds-glass-blur: 12px;
+  --ds-glass-shadow: 0 8px 28px rgba(44, 40, 37, 0.06);
+  /* 曾被组件引用却未定义，导致回退成纯白；统一指向玻璃表面 */
+  --ds-surface-elevated: var(--ds-glass-bg);
+  --ds-shadow-soft: var(--ds-glass-shadow);
+  --ds-bg-muted: #f1efe8;
+  /* 行动色：暖黑（主按钮），古铜降级为点缀 */
+  --ds-action: #17130f;
+  --ds-action-hover: #2c2825;
+  --ds-action-active: #0f0c09;
+  --ds-action-text: #fbfaf7;
+  --ds-action-shadow: 0 6px 16px rgba(23, 19, 15, 0.16);
+  /* 米色底上的极淡氛围色，让 backdrop-filter 有可模糊的内容 */
+  --ds-page-ambient:
+    radial-gradient(58rem 38rem at 8% -12%, rgba(139, 115, 85, 0.1), transparent 62%),
+    radial-gradient(48rem 34rem at 104% 18%, rgba(95, 102, 71, 0.07), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 108%, rgba(149, 82, 59, 0.05), transparent 65%);
   --ds-header-height: 64px;
   --ds-footer-height: 52px;
   --ds-content-max: 1320px;
@@ -54,6 +77,45 @@
     radial-gradient(circle at 80% 70%, rgba(44, 40, 37, 0.04) 0, transparent 42%);
   --ds-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ds-ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  /*
+   * 首页档案带（Atrium MTL 改造版）：
+   * 重黑只用于 Hero 大标题、大区块标题和数字；图片标题/正文仍用衬线。
+   * 色块使用品牌化的墨黑/砖红/橄榄/奶油，不使用 Atrium 原版高饱和红黄蓝。
+   */
+  --ds-ink: #17130f;
+  --ds-cream: #f4ede0;
+  --ds-clay: #95523b;
+  --ds-clay-soft: rgba(149, 82, 59, 0.12);
+  --ds-olive: #5f6647;
+  --ds-olive-soft: rgba(95, 102, 71, 0.12);
+  /* Atrium MTL 档案色块：黑白照片 + 红/黄/蓝/奶油/墨黑 */
+  --ds-red: #d5412f;
+  --ds-yellow: #e5b63c;
+  --ds-blue: #2f5bd0;
+  --ds-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  --ds-font-heavy:
+    'Segoe UI Black', 'Arial Black', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei',
+    ui-sans-serif, system-ui, sans-serif;
+  --ds-font-latin: 'Archivo Black', 'Segoe UI Black', 'Arial Black', sans-serif;
+  --ds-hero-height: clamp(
+    620px,
+    calc(100vh - var(--ds-header-height) - var(--ds-footer-height)),
+    1000px
+  );
+  --ds-hero-height: clamp(
+    620px,
+    calc(100dvh - var(--ds-header-height) - var(--ds-footer-height)),
+    1000px
+  );
+  --ds-hero-pad: clamp(22px, 3vw, 46px);
+  --ds-mosaic-gap: clamp(10px, 1.1vw, 16px);
+  --ds-drift-a: 14.6s;
+  --ds-drift-b: 14.6s;
+  --ds-drift-c: 14.6s;
+  --ds-drift-x1: 14.6s;
+  --ds-drift-x2: 14.6s;
+  --ds-drift-x3: 14.6s;
+  --ds-archive-bar-h: 64px;
   /* 路由页：先快出、再渐入，总时长更短、更少「空白帧」 */
   --ds-route-leave: 0.2s;
   --ds-route-enter: 0.4s;
@@ -127,6 +189,19 @@ a:hover {
   }
 }
 
+/* 仅对屏幕阅读器可见（首页档案搜索标签等） */
+.ds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* 列表内局部过渡（若仍使用） */
 .ds-soft-enter-active,
 .ds-soft-leave-active {
@@ -145,29 +220,43 @@ a:hover {
   transform: translate3d(0, -4px, 0);
 }
 
-/* 纸感面板（登录/注册等） */
+/* 毛玻璃卡片（全站统一材质）与纸感玻璃面板 */
+.ds-glass-card,
 .ds-texture-panel {
-  background: var(--ds-card-face);
-  background-image: var(--ds-card-texture), var(--ds-card-face);
   position: relative;
+  background: var(--ds-glass-bg);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.08);
+  backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.08);
+  border: 1px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
+  border-radius: var(--ds-radius-lg);
 }
 
+.ds-glass-card--strong {
+  background: var(--ds-glass-bg-strong);
+  -webkit-backdrop-filter: blur(16px) saturate(1.05);
+  backdrop-filter: blur(16px) saturate(1.05);
+}
+
+/* 保留极轻纸感纹理：不再压过玻璃材质 */
 .ds-texture-panel::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0.45;
+  opacity: 0.12;
   background-image: var(--ds-noise-layer);
 }
 
 .ds-inner-card {
   padding: 16px 18px;
   border-radius: var(--ds-radius-md);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-soft);
   background-image: var(--ds-card-texture);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   box-shadow: var(--ds-shadow-sm);
 }
 
@@ -231,9 +320,11 @@ a:hover {
   margin-bottom: 32px;
   padding: 14px 18px 16px;
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-soft);
   background-image: var(--ds-card-texture);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: var(--ds-shadow-sm);
 }
 
@@ -242,8 +333,8 @@ a:hover {
   margin-bottom: 18px;
   padding: 12px 14px 13px;
   border-radius: var(--ds-radius-md);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 1px 3px rgba(44, 40, 37, 0.05);
@@ -378,9 +469,11 @@ a:hover {
 /* 详情页 Ant Card 统一圆角边框 */
 .ds-surface-card.ant-card {
   border-radius: var(--ds-radius-lg) !important;
-  border: 1px solid var(--ds-border-subtle) !important;
-  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid var(--ds-glass-border) !important;
+  background: var(--ds-glass-bg) !important;
   background-image: var(--ds-card-texture) !important;
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
   box-shadow: var(--ds-shadow-sm) !important;
 }
 
@@ -425,15 +518,39 @@ a:hover {
 /* ---------- 管理后台列表：与「图片管理」表格数据层一致 ---------- */
 .ds-admin-table-shell {
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg);
   background-image: var(--ds-card-texture);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
   box-shadow: var(--ds-shadow-sm);
   overflow: hidden;
 }
 
 .ds-admin-table-shell .ant-table {
   background: transparent;
+}
+
+/* 玻璃外壳内保持行/表头近不透明，保证表格可读性 */
+.ds-admin-table-shell .ant-table-thead > tr > th {
+  background: rgba(251, 250, 247, 0.94) !important;
+}
+
+.ds-admin-table-shell .ant-table-tbody > tr > td {
+  background: rgba(251, 250, 247, 0.86);
+}
+
+.ds-admin-table-shell .ant-table-tbody > tr:hover > td {
+  background: rgba(241, 239, 232, 0.92) !important;
+}
+
+.ds-admin-table-shell .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: rgba(139, 115, 85, 0.1) !important;
+}
+
+.ds-admin-table-shell .ant-table-cell-fix-left,
+.ds-admin-table-shell .ant-table-cell-fix-right {
+  background: rgba(251, 250, 247, 0.92);
 }
 
 .ds-admin-data-table .ant-table {
@@ -536,9 +653,11 @@ a:hover {
   max-width: min(780px, 96vw);
   padding: 12px 18px;
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-soft);
   background-image: var(--ds-card-texture);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: var(--ds-shadow-sm);
 }
 
@@ -714,9 +833,11 @@ a:hover {
 /* ---------- 管理列表：表格 + 批量操作（与表头连成一体，选中时出现） ---------- */
 .ds-admin-list-stack {
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg);
   background-image: var(--ds-card-texture);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
   box-shadow: var(--ds-shadow-sm);
   /* 勿用 overflow:hidden，否则子元素 position:sticky 无法相对视口吸顶 */
   overflow: visible;
@@ -749,13 +870,13 @@ a:hover {
   border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
   background: linear-gradient(
     180deg,
-    rgba(139, 115, 85, 0.1) 0%,
-    rgba(247, 244, 240, 0.94) 72%,
-    rgba(255, 255, 255, 0.9) 100%
+    rgba(139, 115, 85, 0.08) 0%,
+    rgba(251, 250, 247, 0.94) 70%,
+    rgba(251, 250, 247, 0.92) 100%
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--ds-border-subtle);
+  border-bottom: 1px solid var(--ds-glass-border);
   box-shadow: 0 1px 0 rgba(44, 40, 37, 0.04);
 }
 
@@ -822,4 +943,47 @@ a:hover {
 .ds-batch-slide-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+/* ---------- 全站主按钮：暖黑胶囊 + 柔和阴影（危险/幽灵/禁用保持语义） ---------- */
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled) {
+  font-weight: 600;
+  box-shadow: var(--ds-action-shadow) !important;
+}
+
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(23, 19, 15, 0.22) !important;
+}
+
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(23, 19, 15, 0.18) !important;
+}
+
+.ant-btn-primary.ant-btn-dangerous,
+.ant-btn-primary.ant-btn-background-ghost {
+  box-shadow: none;
+}
+
+/* 次级按钮 hover 回归古铜点缀，但保持无填充 */
+.ant-btn-default:hover:not(:disabled) {
+  color: var(--ds-accent-deep);
+  border-color: var(--ds-accent);
+}
+
+/* 各页面自定义的行动按钮统一胶囊圆角（覆盖局部 radius-md） */
+.submit-btn,
+.submit-full,
+.submit-wide,
+.btn-wide,
+.batch-preview-btn,
+.batch-import-btn,
+.picture-detail-btn-primary,
+.picture-detail-btn-half,
+.picture-detail-btn-danger,
+.login-btn-inline,
+.ds-admin-filter-bar__btn-submit,
+.ds-admin-filter-bar__btn-reset {
+  border-radius: 999px !important;
 }

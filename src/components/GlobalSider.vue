@@ -116,9 +116,9 @@ const menuItems = computed(() => {
     label: '浏览',
     key: 'g-browse',
     children: [
-      { key: '/', label: '公共图库', icon: () => h(PictureOutlined) },
-      { key: '/forum', label: '论坛广场', icon: () => h(ReadOutlined) },
-      { key: '/my_space', label: '我的空间', icon: () => h(UserOutlined) },
+      { key: '/', label: '公共图库', title: '图库', icon: () => h(PictureOutlined) },
+      { key: '/forum', label: '论坛广场', title: '社区', icon: () => h(ReadOutlined) },
+      { key: '/my_space', label: '我的空间', title: '我的空间', icon: () => h(UserOutlined) },
     ],
   }
 
@@ -130,33 +130,44 @@ const menuItems = computed(() => {
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=posts`,
         label: '我的帖子',
+        title: '我的帖子',
         icon: () => h(FileTextOutlined),
       },
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=favorites`,
         label: '我的收藏',
+        title: '我的收藏',
         icon: () => h(StarOutlined),
       },
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=following`,
         label: '我的关注',
+        title: '我的关注',
         icon: () => h(UsergroupAddOutlined),
       },
     ],
   }
 
-  const teamChildren: Array<{ key: string; label: string; icon: () => unknown }> = [
+  const teamChildren: Array<{
+    key: string
+    label: string
+    title?: string
+    icon: () => unknown
+  }> = [
     {
       key: '/add_space?type=' + SPACE_TYPE_ENUM.TEAM,
       label: '创建团队',
+      title: '创建团队',
       icon: () => h(PlusCircleOutlined),
     },
   ]
   teamSpaceList.value.forEach((spaceUser) => {
     const space = spaceUser.space
+    const teamName = space?.spaceName ?? '未命名团队'
     teamChildren.push({
       key: '/space/' + spaceUser.spaceId,
-      label: space?.spaceName ?? '未命名团队',
+      label: teamName,
+      title: teamName,
       icon: () => h(FolderOutlined),
     })
   })
@@ -248,12 +259,14 @@ onMounted(() => {
   overflow: visible;
 }
 
+/* 侧栏与全站同底色；展开为覆盖式，不挤压右侧瀑布流（宽度变化只作用于自身） */
 .gs-panel {
   position: sticky;
   top: calc(var(--ds-header-height) + 8px);
   left: 0;
   width: 64px;
-  background: var(--ds-bg-elevated);
+  min-height: calc(100vh - var(--ds-header-height) - var(--ds-footer-height));
+  background: var(--ds-bg-page);
   border-right: 1px solid var(--ds-border-subtle);
   padding: 14px 6px 16px;
   overflow: hidden;
@@ -270,7 +283,7 @@ onMounted(() => {
 .gs-panel.is-expanded {
   width: 240px;
   padding: 14px 8px 16px;
-  box-shadow: 8px 0 28px rgba(45, 33, 20, 0.08);
+  box-shadow: 8px 0 28px rgba(45, 33, 20, 0.1);
   border-right-color: transparent;
 }
 
@@ -279,19 +292,21 @@ onMounted(() => {
   border-right-color: var(--ds-border-subtle);
 }
 
+/* 固定按钮融入侧栏头部：无边框、图标 + 小字，不再像漂浮的输入框 */
 .sider-collapse-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 10px;
+  gap: 6px;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 8px;
   padding: 0;
-  border: 1px solid var(--ds-border-subtle);
+  border: none;
   border-radius: var(--ds-radius-sm);
-  background: rgba(255, 255, 255, 0.5);
-  color: var(--ds-text-secondary);
+  background: transparent;
+  color: var(--ds-text-muted);
+  font-size: 14px;
   cursor: pointer;
   overflow: hidden;
   white-space: nowrap;
@@ -299,34 +314,32 @@ onMounted(() => {
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease,
     width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    margin 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    justify-content 0.24s ease;
+    margin 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .gs-panel.is-expanded .sider-collapse-btn {
   width: calc(100% - 8px);
-  margin: 0 4px 10px;
-  padding: 0 12px;
+  height: 30px;
+  margin: 0 4px 8px;
+  padding: 0 8px;
   justify-content: flex-start;
 }
 
 .sider-collapse-btn:hover {
-  color: var(--ds-accent-deep);
-  border-color: var(--ds-accent-soft);
-  background: var(--ds-accent-soft);
+  color: var(--ds-text-secondary);
+  background: rgba(44, 40, 37, 0.05);
 }
 
 .sider-collapse-btn-text {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  color: inherit;
 }
 
 .gs-panel.is-pinned .sider-collapse-btn {
   color: var(--ds-accent-deep);
-  border-color: var(--ds-accent-soft);
   background: var(--ds-accent-soft);
 }
 
@@ -400,6 +413,7 @@ onMounted(() => {
 }
 
 :deep(.side-menu .ant-menu-item) {
+  position: relative;
   margin-inline: 4px;
   width: calc(100% - 8px);
   border-radius: var(--ds-radius-sm);
@@ -409,14 +423,52 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition:
+    color 0.2s ease-in-out,
+    background-color 0.2s ease-in-out;
+}
+
+/* 选中态：主题色图标 + 左侧 3px 高亮竖线，无灰底方块 */
+:deep(.side-menu .ant-menu-item::before) {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ds-accent);
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.3);
+  transform-origin: center;
+  transition:
+    opacity 0.2s ease-in-out,
+    transform 0.2s var(--ds-ease-spring);
+  pointer-events: none;
 }
 
 :deep(.side-menu .ant-menu-item-selected) {
+  background: transparent !important;
+  color: var(--ds-accent-deep) !important;
   font-weight: 600;
+}
+
+:deep(.side-menu .ant-menu-item-selected::before) {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+:deep(.side-menu .ant-menu-item-selected .anticon) {
+  color: var(--ds-accent-deep) !important;
+}
+
+:deep(.side-menu .ant-menu-item:not(.ant-menu-item-selected):hover) {
+  color: var(--ds-text-primary);
 }
 
 :deep(.side-menu .ant-menu-item .anticon) {
   font-size: 16px;
+  transition: color 0.2s ease-in-out;
 }
 
 :deep(.side-menu .ant-menu-item-group-title) {
@@ -461,6 +513,11 @@ onMounted(() => {
   margin: 0 !important;
   line-height: 1 !important;
   font-size: 17px !important;
+}
+
+/* 折叠态：竖线贴近侧栏边缘，作为「当前位置」的轻指示 */
+:deep(.side-menu.ant-menu-inline-collapsed .ant-menu-item-selected::before) {
+  left: -6px;
 }
 
 :deep(.side-menu.ant-menu-inline-collapsed .ant-menu-title-content) {
