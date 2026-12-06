@@ -24,7 +24,8 @@ import { uploadPictureUsingPost } from '@/api/pictureController.ts'
 
 interface Props {
   picture?: API.PictureVO
-  spaceId:  number
+  /** 上传到公共图库时没有 spaceId，故为可选（与 ImageCropper / ImageOutPainting 一致） */
+  spaceId?: number
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 
@@ -70,14 +71,16 @@ const loading = ref<boolean>(false)
  * 上传图片前的校验
  * @param file
  */
-const beforeUpload = (file: UploadProps['fileList'][number]) => {
+// UploadProps['fileList'] 本身是可选的（UploadFile[] | undefined），不能直接下标取元素类型
+const beforeUpload = (file: NonNullable<UploadProps['fileList']>[number]) => {
   //校验图片格式
   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png'
   if (!isJpgOrPng) {
     message.error('不支持上传该格式的图片，推荐 jpg 或 png!')
   }
   //校验图片大小
-  const isLt3M = file.size / 1024 / 1024 < 3
+  // UploadFile.size 是可选的，缺失时按 0 处理（不阻断上传）
+  const isLt3M = (file.size ?? 0) / 1024 / 1024 < 3
   if (!isLt3M) {
     message.error('不能上传超过 3MB 的图片!')
   }

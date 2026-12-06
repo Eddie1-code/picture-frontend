@@ -216,7 +216,7 @@ const doDelete = async (picture: API.PictureVO, e: Event) => {
 }
 
 const shareModalRef = ref()
-const shareLink = ref<string>()
+const shareLink = ref<string>('')
 
 const doShare = (picture: API.PictureVO, e: Event) => {
   e.stopPropagation()

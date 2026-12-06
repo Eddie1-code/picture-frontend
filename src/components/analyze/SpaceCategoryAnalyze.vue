@@ -8,6 +8,7 @@
 
 <script setup lang="ts">
 import { getSpaceCategoryAnalyzeUsingPost } from '@/api/spaceAnalyzeController.ts'
+import { asApiId } from '@/utils/id.ts'
 import { computed, ref, watchEffect } from 'vue'
 import { message } from 'ant-design-vue'
 import VChart from "vue-echarts";
@@ -37,7 +38,7 @@ const fetchData = async () => {
   const res = await getSpaceCategoryAnalyzeUsingPost({
     queryAll: props.queryAll,
     queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
+    spaceId: asApiId(props.spaceId),
   })
   if (res.data.code === 0) {
     dataList.value = res.data.data ?? []
@@ -57,7 +58,7 @@ watchEffect(() => {
 const options = computed(() => {
   const categories = dataList.value.map((item) => item.category)
   const countData = dataList.value.map((item) => item.count)
-  const sizeData = dataList.value.map((item) => (item.totalSize / (1024 * 1024)).toFixed(2)) // 转为 MB
+  const sizeData = dataList.value.map((item) => ((item.totalSize ?? 0) / (1024 * 1024)).toFixed(2)) // 转为 MB
 
   return {
     tooltip: { trigger: 'axis' },

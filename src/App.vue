@@ -41,6 +41,10 @@ const antdTheme: ThemeConfig = {
     colorSplit: 'rgba(44, 40, 37, 0.07)',
     boxShadowSecondary: '0 10px 32px rgba(44, 40, 37, 0.09)',
   },
+  // ant-design-vue 把 components 的值类型收窄为
+  // `Partial<ComponentToken> & Partial<AliasToken>`，未收录各组件私有 token
+  // （Layout.headerBg / Menu.itemSelectedBg / Tabs.inkBarColor / Button.primaryShadow），
+  // 但这些 token 在运行时是有效的。这里用断言绕过该类型缺口，而不是删掉它们。
   components: {
     Layout: {
       headerBg: 'rgba(247, 244, 240, 0.88)',
@@ -66,7 +70,7 @@ const antdTheme: ThemeConfig = {
     Steps: {
       colorPrimary: '#8b7355',
     },
-  },
+  } as ThemeConfig['components'],
 }
 </script>
 

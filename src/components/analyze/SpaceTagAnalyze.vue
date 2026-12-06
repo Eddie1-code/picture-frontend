@@ -13,6 +13,7 @@ import 'echarts-wordcloud'
 import { message } from 'ant-design-vue'
 import { computed, ref, watchEffect } from 'vue'
 import { getSpaceTagAnalyzeUsingPost } from '@/api/spaceAnalyzeController.ts'
+import { asApiId } from '@/utils/id.ts'
 
 interface Props {
   queryAll?: boolean
@@ -36,7 +37,7 @@ const fetchData = async () => {
   const res = await getSpaceTagAnalyzeUsingPost({
     queryAll: props.queryAll,
     queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
+    spaceId: asApiId(props.spaceId),
   })
   if (res.data.code === 0) {
     dataList.value = res.data.data ?? []

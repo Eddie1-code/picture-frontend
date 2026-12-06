@@ -34,10 +34,11 @@ const dataList = ref<API.Space[]>([])
  */
 const fetchData = async () => {
   loading.value = true
+  // 后端 SpaceRankAnalyzeRequest 只有 topN，并未 extends SpaceAnalyzeRequest，
+  // 所以 queryAll / queryPublic / spaceId 传过去会被 Jackson 静默丢弃。
+  // 这里不再传这三个字段，避免造成「传了就会生效」的误解。
+  // 如需按空间维度取 Top N，需后端让该 DTO 继承 SpaceAnalyzeRequest。
   const res = await getSpaceRankAnalyzeUsingPost({
-    queryAll: props.queryAll,
-    queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
     topN: 10, // 获取前 10 名(可调整，默认为10)
   })
   if (res.data.code === 0) {
@@ -57,7 +58,7 @@ watchEffect(() => {
 // 图表选项
 const options = computed(() => {
   const spaceNames = dataList.value.map((item) => item.spaceName)
-  const usageData = dataList.value.map((item) => (item.totalSize / (1024 * 1024)).toFixed(2)) // 转为 MB
+  const usageData = dataList.value.map((item) => ((item.totalSize ?? 0) / (1024 * 1024)).toFixed(2)) // 转为 MB
 
   return {
     tooltip: { trigger: 'axis' },

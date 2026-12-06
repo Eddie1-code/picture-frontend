@@ -231,6 +231,7 @@ import {
 import { useRouter } from 'vue-router'
 import { useSafeNavigate } from '@/utils/safeNavigate.ts'
 import AdminBatchStrip from '@/components/AdminBatchStrip.vue'
+import { asApiId } from '@/utils/id.ts'
 
 const router = useRouter()
 const { go } = useSafeNavigate(router)
@@ -371,7 +372,7 @@ const batchDeleteSelected = async () => {
   const keys = [...selectedRowKeys.value]
   try {
     for (const id of keys) {
-      const res = await deletePictureUsingPost({ id })
+      const res = await deletePictureUsingPost({ id: asApiId(id) })
       if (res.data.code === 0) {
         ok++
       } else {
@@ -430,7 +431,7 @@ const runBatchReview = async (reviewStatus: number) => {
   try {
     for (const id of keys) {
       const res = await doPictureReviewUsingPost({
-        id,
+        id: asApiId(id),
         reviewStatus,
         reviewMessage,
       })
@@ -463,7 +464,7 @@ const runBatchReview = async (reviewStatus: number) => {
 
 const doDelete = async (id: string | number) => {
   if (id == null || id === '') return
-  const res = await deletePictureUsingPost({ id })
+  const res = await deletePictureUsingPost({ id: asApiId(id) })
   if (res.data.code === 0) {
     message.success('删除成功')
     fetchData()

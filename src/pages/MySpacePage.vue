@@ -31,9 +31,9 @@ const checkUserSpace = async () => {
   })
   // 有空间则跳转到用户的空间，没有则跳转到创建空间页面
   if (res.data.code === 0) {
-    if (res.data.data?.records?.length > 0) {
-      const space = res.data.data.records[0]
-      router.replace(`/space/${space.id}`)
+    const firstSpace = res.data.data?.records?.[0]
+    if (firstSpace) {
+      router.replace(`/space/${firstSpace.id}`)
     } else {
       // 无空间，跳转到创建空间页面
       router.replace('/add_space')

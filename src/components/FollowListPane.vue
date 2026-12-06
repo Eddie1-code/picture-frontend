@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { asApiId, type EntityId } from '@/utils/id.ts'
 import { message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 import { listFollowUsingPost } from '@/api/social.ts'
@@ -51,7 +52,8 @@ import FollowButton from './FollowButton.vue'
 
 const props = withDefaults(
   defineProps<{
-    userId: number
+    /** 后端 Long 序列化为字符串，这里按真实运行时类型声明 */
+    userId: EntityId
     type: 'following' | 'fans'
     isInfinite?: boolean
   }>(),
@@ -83,7 +85,7 @@ async function fetch(reset = false) {
     const res = await listFollowUsingPost({
       current: current.value,
       pageSize,
-      userId: props.userId,
+      userId: asApiId(props.userId),
       type: props.type,
     })
     if (res.data.code === 0 && res.data.data) {

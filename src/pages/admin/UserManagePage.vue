@@ -157,6 +157,7 @@ import {
 import { message, Modal } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import AdminBatchStrip from '@/components/AdminBatchStrip.vue'
+import { asApiId } from '@/utils/id.ts'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons-vue'
 
 function formatIdTooltip(id: string | number | undefined): string {
@@ -260,7 +261,7 @@ const batchDelete = async () => {
   const keys = [...selectedRowKeys.value]
   try {
     for (const id of keys) {
-      const res = await deleteUserUsingPost({ id })
+      const res = await deleteUserUsingPost({ id: asApiId(id) })
       if (res.data.code === 0) {
         ok++
       } else {
@@ -283,7 +284,7 @@ const doDelete = async (id: string) => {
   if (!id) {
     return
   }
-  const res = await deleteUserUsingPost({ id })
+  const res = await deleteUserUsingPost({ id: asApiId(id) })
   if (res.data.code === 0) {
     message.success('删除成功')
     fetchData()
