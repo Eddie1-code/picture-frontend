@@ -1,9 +1,8 @@
 <template>
   <div v-if="visible" class="global-fab" :class="{ 'is-open': open }">
-    <transition-group name="fab-item" tag="div" class="fab-items">
+    <transition-group v-if="open" name="fab-item" tag="div" class="fab-items">
       <button
         v-for="item in visibleItems"
-        v-if="open"
         :key="item.key"
         type="button"
         class="fab-item"
@@ -27,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { type VNode, computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   PlusOutlined,
@@ -40,7 +39,7 @@ import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 interface FabItem {
   key: string
   label: string
-  icon: any
+  icon: VNode
   to?: string
 }
 
@@ -109,7 +108,8 @@ onBeforeUnmount(() => {
 .global-fab {
   position: fixed;
   right: clamp(16px, 3vw, 32px);
-  bottom: calc(var(--ds-footer-height, 48px) + 24px);
+  /* 略微上提，避免压住翻页等底部交互元素 */
+  bottom: calc(var(--ds-footer-height, 48px) + 32px);
   z-index: 80;
   display: flex;
   flex-direction: column;
@@ -128,9 +128,11 @@ onBeforeUnmount(() => {
   gap: 8px;
   padding: 8px 14px 8px 12px;
   border-radius: 999px;
-  background: var(--ds-surface-elevated, #fff);
+  background: var(--ds-glass-bg-strong);
   color: var(--ds-text-primary);
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   font-size: 13px;
@@ -140,28 +142,34 @@ onBeforeUnmount(() => {
 }
 .fab-item:hover {
   transform: translateX(-4px);
-  background: rgba(212, 165, 116, 0.08);
+  background: rgba(23, 19, 15, 0.05);
 }
 .fab-item-label {
   white-space: nowrap;
 }
 .fab-main {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--ds-accent, #d4a574);
+  background: rgba(23, 19, 15, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  box-shadow: 0 12px 26px rgba(212, 165, 116, 0.38);
-  font-size: 22px;
+  box-shadow: 0 8px 24px rgba(23, 19, 15, 0.22);
+  font-size: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out,
+    background-color 0.2s ease-in-out;
 }
 .fab-main:hover {
-  box-shadow: 0 14px 32px rgba(212, 165, 116, 0.48);
+  background: rgba(23, 19, 15, 0.72);
+  box-shadow: 0 10px 28px rgba(23, 19, 15, 0.28);
 }
 .fab-main.is-rotate {
   transform: rotate(45deg);
@@ -179,7 +187,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 768px) {
   .global-fab {
-    bottom: calc(var(--ds-footer-height, 48px) + 16px);
+    bottom: calc(var(--ds-footer-height, 48px) + 24px);
   }
   .fab-item-label {
     display: none;

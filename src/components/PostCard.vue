@@ -294,9 +294,7 @@ function onDelete() {
 .post-card {
   padding: 18px 22px 14px;
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
-  box-shadow: var(--ds-shadow-soft, 0 6px 20px rgba(0, 0, 0, 0.04));
+  border: 1px solid var(--ds-glass-border);
   display: flex;
   flex-direction: column;
   gap: 12px;

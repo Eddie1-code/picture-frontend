@@ -336,9 +336,9 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 
 .hero-title {
   margin-top: 22px;
-  font-size: 48px;
-  line-height: 1.15;
-  font-weight: 800;
+  font-size: 52px;
+  line-height: 1.12;
+  font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--ds-text-primary);
   display: flex;
@@ -382,7 +382,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
   gap: 8px;
   padding: 0 20px;
   height: 40px;
-  border-radius: var(--ds-radius-md);
+  border-radius: 999px;
   border: 1px solid var(--ds-border-subtle);
   background: rgba(255, 255, 255, 0.6);
   color: var(--ds-text-primary);
@@ -395,7 +395,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 .hero-ghost-btn:hover {
   color: var(--ds-accent-deep);
   border-color: var(--ds-accent);
-  background: #fff;
+  background: var(--ds-glass-bg-strong);
   transform: translateY(-1px);
 }
 
@@ -408,7 +408,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 }
 
 .metric-num {
-  font-size: 30px;
+  font-size: 38px;
   font-weight: 800;
   color: var(--ds-text-primary);
   letter-spacing: -0.02em;
@@ -743,7 +743,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 .author-link:hover {
   color: var(--ds-accent-deep);
   border-color: var(--ds-accent);
-  background: #fff;
+  background: var(--ds-glass-bg-strong);
 }
 
 .footer-note {

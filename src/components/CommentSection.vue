@@ -355,11 +355,12 @@ watch(
 .comment-section {
   margin-top: 28px;
   padding: 22px;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--ds-border-subtle);
+  background: var(--ds-glass-bg-soft);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ds-glass-border);
   border-radius: var(--ds-radius-lg, 12px);
-  box-shadow: var(--ds-shadow-sm);
+  box-shadow: var(--ds-glass-shadow);
 }
 .comment-header {
   display: flex;

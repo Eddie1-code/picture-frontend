@@ -304,8 +304,8 @@ onUnmounted(() => {
   position: relative;
   padding: 22px 22px 20px;
   border-radius: var(--ds-radius-xl);
-  border: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
 }
 
 .batch-form-card > * {
@@ -388,7 +388,7 @@ onUnmounted(() => {
 .batch-aside-title {
   margin: 0 0 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ds-text-primary);
 }
@@ -398,7 +398,7 @@ onUnmounted(() => {
   padding-left: 0;
   list-style: none;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.75;
   color: var(--ds-text-secondary);
 }
 

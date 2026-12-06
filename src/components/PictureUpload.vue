@@ -93,6 +93,30 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
   min-height: 152px;
 }
 
+/* 上传拖拽区：浅灰虚线 + 微深内底，提示文字降噪 */
+.picture-upload :deep(.ant-upload.ant-upload-select) {
+  background: rgba(23, 19, 15, 0.03);
+  border: 1px dashed #d9d4cc;
+  border-radius: var(--ds-radius-md);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.picture-upload :deep(.ant-upload.ant-upload-select:hover) {
+  background: rgba(139, 115, 85, 0.05);
+  border-color: var(--ds-accent);
+}
+
+.picture-upload :deep(.ant-upload-select-picture-card .anticon-plus) {
+  font-size: 30px;
+  color: #9c9590;
+}
+
+.picture-upload :deep(.ant-upload-select-picture-card .ant-upload-text) {
+  margin-top: 8px;
+  color: #9c9590;
+  font-size: 13px;
+}
+
 .picture-upload img{
   width: 100% !important;
   height: 480px;
@@ -103,13 +127,4 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
   height: 128px;
 }
 
-.ant-upload-select-picture-card i {
-  font-size: 32px;
-  color: #999;
-}
-
-.ant-upload-select-picture-card .ant-upload-text {
-  margin-top: 8px;
-  color: #666;
-}
 </style>

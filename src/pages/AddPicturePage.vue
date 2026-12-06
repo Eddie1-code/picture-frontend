@@ -433,7 +433,7 @@ const goToSpaceDetail = () => {
 .add-main-next-list p {
   margin: 0;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.7;
   color: var(--ds-text-secondary);
 }
 
@@ -485,7 +485,7 @@ const goToSpaceDetail = () => {
 .aside-title {
   margin: 0 0 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ds-text-primary);
 }
@@ -496,7 +496,7 @@ const goToSpaceDetail = () => {
   padding-left: 0;
   list-style: none;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.75;
   color: var(--ds-text-secondary);
 }
 
@@ -540,21 +540,22 @@ const goToSpaceDetail = () => {
 
 .aside-quote {
   position: relative;
-  padding: 16px 14px 14px 36px;
-  border-radius: var(--ds-radius-md);
-  border: 1px dashed var(--ds-border-strong);
-  background: rgba(255, 255, 255, 0.3);
+  padding: 2px 4px 2px 34px;
+  border: none;
+  border-left: 2px solid var(--ds-accent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .quote-mark {
   position: absolute;
-  left: 10px;
-  top: 6px;
+  left: 12px;
+  top: 0;
   font-family: var(--ds-font-display);
   font-size: 1.75rem;
   line-height: 1;
   color: var(--ds-accent);
-  opacity: 0.35;
+  opacity: 0.22;
 }
 
 .aside-quote p {
@@ -562,7 +563,7 @@ const goToSpaceDetail = () => {
   font-family: var(--ds-font-display);
   font-size: 0.98rem;
   font-style: italic;
-  line-height: 1.45;
+  line-height: 1.55;
   color: var(--ds-text-secondary);
 }
 </style>

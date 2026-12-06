@@ -246,8 +246,8 @@ onMounted(() => {
   position: relative;
   padding: 26px 24px 22px;
   border-radius: var(--ds-radius-xl);
-  border: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
 }
 
 .space-form-card > * {
@@ -297,14 +297,14 @@ onMounted(() => {
 .aside-h3 {
   margin: 0 0 10px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ds-text-primary);
 }
 
 .aside-note {
   margin: 0 0 14px;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.75;
   color: var(--ds-text-secondary);
 }
 
@@ -313,6 +313,7 @@ onMounted(() => {
   padding: 0;
   list-style: none;
   color: var(--ds-text-secondary);
+  line-height: 1.75;
 }
 
 .level-list li {

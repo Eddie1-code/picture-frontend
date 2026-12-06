@@ -138,8 +138,8 @@ const handleSubmit = async () => {
   position: relative;
   padding: 28px 26px 26px;
   border-radius: var(--ds-radius-xl);
-  border: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-glass-border);
+  box-shadow: var(--ds-glass-shadow);
 }
 
 .vip-form-card > * {
@@ -164,10 +164,29 @@ const handleSubmit = async () => {
   font-weight: 500;
 }
 
-:deep(.vip-input.ant-input-lg) {
+:deep(.vip-input.ant-input-affix-wrapper) {
   border-radius: var(--ds-radius-md);
-  padding: 10px 14px;
+  padding: 8px 14px;
   font-size: 15px;
+  background: rgba(23, 19, 15, 0.05);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:deep(.vip-input.ant-input-affix-wrapper:hover) {
+  background: rgba(23, 19, 15, 0.07);
+  border-color: transparent;
+}
+
+:deep(.vip-input.ant-input-affix-wrapper:focus-within),
+:deep(.vip-input.ant-input-affix-wrapper-focused) {
+  background: rgba(23, 19, 15, 0.05);
+  border-color: rgba(23, 19, 15, 0.4);
+  box-shadow: 0 0 0 3px rgba(23, 19, 15, 0.06);
+}
+
+:deep(.vip-input .ant-input) {
+  background: transparent;
 }
 
 .submit-btn {
@@ -200,7 +219,7 @@ const handleSubmit = async () => {
 .aside-title {
   margin: 0 0 12px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--ds-text-primary);
 }
@@ -211,7 +230,7 @@ const handleSubmit = async () => {
   padding: 0;
   list-style: none;
   font-size: 13px;
-  line-height: 1.55;
+  line-height: 1.75;
   color: var(--ds-text-secondary);
 }
 
@@ -256,30 +275,30 @@ const handleSubmit = async () => {
 
 .vip-quote {
   position: relative;
-  padding: 20px 18px 18px;
-  border-radius: var(--ds-radius-md);
-  border: 1px dashed var(--ds-border-strong);
-  background: rgba(255, 255, 255, 0.25);
+  padding: 2px 0 2px 20px;
+  border: none;
+  border-left: 2px solid var(--ds-accent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .quote-mark {
   position: absolute;
-  top: 8px;
-  left: 12px;
+  top: -6px;
+  left: 6px;
   font-family: var(--ds-font-display);
   font-size: 2rem;
   line-height: 1;
   color: var(--ds-accent);
-  opacity: 0.35;
+  opacity: 0.22;
 }
 
 .vip-quote p {
   margin: 0;
-  padding-left: 8px;
   font-family: var(--ds-font-display);
   font-size: 1.05rem;
   font-style: italic;
-  line-height: 1.45;
+  line-height: 1.55;
   color: var(--ds-text-secondary);
 }
 </style>

@@ -634,10 +634,12 @@ onMounted(fetchUser)
 
 /* ===== Tabs ===== */
 .profile-tabs {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid var(--ds-border-subtle);
+  background: var(--ds-glass-bg-soft);
+  border: 1px solid var(--ds-glass-border);
   border-radius: var(--ds-radius-xl);
   padding: 8px 18px 18px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .profile-tabs :deep(.ant-tabs-nav) {
   margin-bottom: 12px;
@@ -677,10 +679,12 @@ onMounted(fetchUser)
   gap: 14px;
 }
 .works-card {
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid var(--ds-glass-border);
   border-radius: var(--ds-radius-md);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--ds-glass-bg-soft);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }

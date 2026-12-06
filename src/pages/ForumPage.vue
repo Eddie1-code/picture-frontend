@@ -7,10 +7,26 @@
     </header>
 
     <div class="forum-bar">
-      <a-radio-group v-model:value="orderBy" button-style="solid" @change="refresh">
-        <a-radio-button value="latest">最新</a-radio-button>
-        <a-radio-button value="hot">热门</a-radio-button>
-      </a-radio-group>
+      <div class="forum-switch" role="group" aria-label="动态排序">
+        <button
+          type="button"
+          class="forum-switch__item"
+          :class="{ 'is-active': orderBy === 'latest' }"
+          :aria-pressed="orderBy === 'latest'"
+          @click="setOrder('latest')"
+        >
+          最新
+        </button>
+        <button
+          type="button"
+          class="forum-switch__item"
+          :class="{ 'is-active': orderBy === 'hot' }"
+          :aria-pressed="orderBy === 'hot'"
+          @click="setOrder('hot')"
+        >
+          热门
+        </button>
+      </div>
 
       <a-input
         v-model:value="searchText"
@@ -20,11 +36,13 @@
         @pressEnter="refresh"
       >
         <template #prefix>
-          <SearchOutlined style="color: var(--ds-text-muted)" />
+          <SearchOutlined class="forum-search__icon" />
         </template>
       </a-input>
 
-      <a-button type="primary" :icon="h(PlusOutlined)" @click="goCreate">发帖</a-button>
+      <a-button type="primary" class="forum-post-btn" :icon="h(PlusOutlined)" @click="goCreate">
+        发帖
+      </a-button>
     </div>
 
     <a-spin :spinning="loading && list.length === 0">
@@ -96,6 +114,12 @@ function refresh() {
   fetchList()
 }
 
+function setOrder(value: 'latest' | 'hot') {
+  if (orderBy.value === value) return
+  orderBy.value = value
+  refresh()
+}
+
 function onPageChange(p: number) {
   current.value = p
   fetchList()
@@ -120,19 +144,105 @@ onMounted(fetchList)
 .forum-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: 16px;
   margin-bottom: 18px;
-  border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
   flex-wrap: wrap;
 }
+
+/* 排序切换：纯文字 + 墨色下划线，去掉实心按钮块 */
+.forum-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.forum-switch__item {
+  position: relative;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #8c8880;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+
+.forum-switch__item:hover {
+  color: #333;
+}
+
+.forum-switch__item.is-active {
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.forum-switch__item.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-ink);
+}
+
 .forum-search {
-  max-width: 320px;
-  flex: 1;
+  flex: 1 1 auto;
+  max-width: 420px;
   min-width: 180px;
 }
+
+/* 搜索框毛玻璃：与全站材质一致 */
+.forum-search.ant-input-affix-wrapper {
+  padding: 6px 16px;
+  background: var(--ds-glass-bg);
+  border: 1px solid var(--ds-glass-border);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: none;
+}
+
+.forum-search.ant-input-affix-wrapper:hover {
+  border-color: rgba(139, 115, 85, 0.35);
+}
+
+.forum-search.ant-input-affix-wrapper:focus-within {
+  border-color: var(--ds-accent);
+  box-shadow: 0 0 0 3px var(--ds-accent-soft);
+}
+
+.forum-search__icon {
+  color: var(--ds-text-muted);
+}
+
+.forum-search :deep(.ant-input) {
+  background: transparent;
+  font-size: 14px;
+}
+
+.forum-post-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .forum-bar {
+    gap: 10px 12px;
+  }
+
+  .forum-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
 .forum-stream {
   display: flex;
   flex-direction: column;

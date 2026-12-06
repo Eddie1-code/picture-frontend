@@ -436,10 +436,12 @@ watch(
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 0;
   min-height: 70vh;
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid var(--ds-glass-border);
   border-radius: var(--ds-radius-lg);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--ds-glass-bg);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
 }
 .chat-side {
   border-right: 1px solid var(--ds-border-subtle);
@@ -598,8 +600,10 @@ watch(
   display: flex;
   gap: 8px;
   padding: 10px 12px;
-  border-top: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.7);
+  border-top: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-strong);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   align-items: flex-end;
 }
 .chat-foot-actions {

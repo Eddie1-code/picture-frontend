@@ -181,42 +181,42 @@ function drawReceiptCanvas(): HTMLCanvasElement {
 
   const pad = w * 0.08
   let y = pad + 12
-  const ink = '#2a2620'
+  const ink = 'rgba(42, 38, 32, 0.75)'
 
   // 4. 标题
   ctx.fillStyle = ink
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
-  ctx.font = 'bold 32px "Courier New", ui-monospace, monospace'
+  ctx.font = 'bold 24px "Courier New", ui-monospace, monospace'
   ctx.fillText(props.title, w / 2, y)
-  y += 44
+  y += 32
 
   // 5. 副标题
   if (props.subtitle) {
-    ctx.font = '20px "Courier New", monospace'
-    ctx.fillStyle = '#6b6256'
+    ctx.font = '16px "Courier New", monospace'
+    ctx.fillStyle = 'rgba(107, 98, 86, 0.7)'
     ctx.fillText(props.subtitle, w / 2, y)
-    y += 32
+    y += 24
   }
 
   // 6. 日期/门店（热敏纸常有）
-  ctx.font = '16px "Courier New", monospace'
-  ctx.fillStyle = '#807566'
+  ctx.font = '13px "Courier New", monospace'
+  ctx.fillStyle = 'rgba(128, 117, 102, 0.65)'
   const today = new Date()
   const pad2 = (n: number) => String(n).padStart(2, '0')
   const stamp = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}  ${pad2(today.getHours())}:${pad2(today.getMinutes())}`
   ctx.fillText(stamp, w / 2, y)
-  y += 26
+  y += 20
 
   // 7. 虚线分隔
-  drawDashed(ctx, pad, y, w - pad, y, '#9a8f80')
-  y += 24
+  drawDashed(ctx, pad, y, w - pad, y, 'rgba(154, 143, 128, 0.6)')
+  y += 18
 
   // 8. 清单项
   ctx.textAlign = 'left'
   ctx.fillStyle = ink
-  ctx.font = '22px "Courier New", monospace'
-  const lineH = 36
+  ctx.font = '18px "Courier New", monospace'
+  const lineH = 28
   const itemsToDraw = props.items.slice(0, 10)
   itemsToDraw.forEach((item) => {
     const prefix = item.checked ? '[x]' : '[ ]'
@@ -226,15 +226,15 @@ function drawReceiptCanvas(): HTMLCanvasElement {
 
   // 9. 底部虚线
   y += 8
-  drawDashed(ctx, pad, y, w - pad, y, '#9a8f80')
-  y += 24
+  drawDashed(ctx, pad, y, w - pad, y, 'rgba(154, 143, 128, 0.6)')
+  y += 18
 
   // 10. 感谢语
   ctx.textAlign = 'center'
-  ctx.font = 'italic 18px "Courier New", monospace'
-  ctx.fillStyle = '#6b6256'
+  ctx.font = 'italic 15px "Courier New", monospace'
+  ctx.fillStyle = 'rgba(107, 98, 86, 0.7)'
   ctx.fillText(props.footerText, w / 2, y)
-  y += 34
+  y += 26
 
   // 11. 条形码（竖条 + 下方代码）
   const bcH = 56
@@ -246,8 +246,8 @@ function drawReceiptCanvas(): HTMLCanvasElement {
     bcCursor += lw + (Math.random() < 0.5 ? 3 : 5)
   }
   y += bcH + 10
-  ctx.fillStyle = '#6b6256'
-  ctx.font = '16px "Courier New", monospace'
+  ctx.fillStyle = 'rgba(107, 98, 86, 0.7)'
+  ctx.font = '13px "Courier New", monospace'
   ctx.fillText(props.barcode, w / 2, y)
 
   return canvas
@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   cursor: grab;
-  filter: drop-shadow(0 12px 24px rgba(75, 51, 30, 0.12));
+  filter: drop-shadow(0 18px 40px rgba(75, 51, 30, 0.14));
 }
 
 .receipt-canvas:active {
@@ -689,28 +689,28 @@ onBeforeUnmount(() => {
   padding: 18px 16px 16px;
   background: linear-gradient(180deg, #fefcf7, #f6f1e6);
   font-family: 'Courier New', ui-monospace, monospace;
-  color: #2a2620;
-  box-shadow: 0 10px 24px rgba(75, 51, 30, 0.14);
+  color: rgba(42, 38, 32, 0.75);
+  box-shadow: 0 18px 40px rgba(75, 51, 30, 0.14);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .fb-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   text-align: center;
   letter-spacing: 0.04em;
 }
 
 .fb-sub {
-  font-size: 12px;
-  color: #6b6256;
+  font-size: 11px;
+  color: rgba(107, 98, 86, 0.7);
   text-align: center;
   margin-top: 4px;
 }
 
 .fb-divider {
-  border-top: 1px dashed #9a8f80;
+  border-top: 1px dashed rgba(154, 143, 128, 0.6);
   margin: 10px 0;
 }
 
@@ -718,8 +718,8 @@ onBeforeUnmount(() => {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: 12px;
+  line-height: 1.8;
 }
 
 .fb-items li {
@@ -728,14 +728,14 @@ onBeforeUnmount(() => {
 }
 
 .fb-chk {
-  color: #6b6256;
+  color: rgba(107, 98, 86, 0.7);
 }
 
 .fb-footer {
   text-align: center;
   font-style: italic;
-  font-size: 12px;
-  color: #6b6256;
+  font-size: 11px;
+  color: rgba(107, 98, 86, 0.7);
   margin-bottom: 10px;
 }
 
@@ -743,12 +743,12 @@ onBeforeUnmount(() => {
   height: 36px;
   background-image: repeating-linear-gradient(
     90deg,
-    #2a2620 0,
-    #2a2620 2px,
+    rgba(42, 38, 32, 0.75) 0,
+    rgba(42, 38, 32, 0.75) 2px,
     transparent 2px,
     transparent 5px,
-    #2a2620 5px,
-    #2a2620 9px,
+    rgba(42, 38, 32, 0.75) 5px,
+    rgba(42, 38, 32, 0.75) 9px,
     transparent 9px,
     transparent 14px
   );
