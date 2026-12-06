@@ -344,7 +344,7 @@ onMounted(() => {
   letter-spacing: 0.02em;
   color: var(--ds-accent, #8b5a33);
   background: rgba(139, 115, 85, 0.1);
-  border-radius: 9px;
+  border-radius: var(--ds-radius-sm);
   line-height: 1;
 }
 

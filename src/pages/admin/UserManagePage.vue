@@ -65,7 +65,7 @@
               :src="record.userAvatar"
               :width="72"
               :height="72"
-              style="object-fit: cover; border-radius: 10px"
+              style="object-fit: cover; border-radius: var(--ds-radius-sm)"
             />
           </template>
           <template v-else-if="column.dataIndex === 'userProfile'">

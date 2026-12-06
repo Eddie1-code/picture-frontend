@@ -1,7 +1,7 @@
 <template>
   <div id="basicLayout">
     <a-layout class="ds-shell">
-      <a-layout-header class="header">
+      <a-layout-header class="header" :class="{ 'header--scrolled': headerScrolled }">
         <GlobalHeader />
       </a-layout-header>
       <a-layout class="ds-main-row" has-sider>
@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import GlobalHeader from '@/components/GlobalHeader.vue'
 import GlobalSider from '@/components/GlobalSider.vue'
 import GlobalFab from '@/components/GlobalFab.vue'
@@ -58,10 +58,27 @@ function doHeartbeat() {
   request({ url: '/api/user/heartbeat', method: 'POST' }).catch(() => {})
 }
 
+// 顶栏滚动态：留一点余量，避免在顶端来回抖动时反复切换
+const SCROLLED_THRESHOLD = 8
+const headerScrolled = ref(false)
+let headerTicking = false
+
+function handleHeaderScroll() {
+  if (headerTicking) return
+  headerTicking = true
+  requestAnimationFrame(() => {
+    headerScrolled.value = window.scrollY > SCROLLED_THRESHOLD
+    headerTicking = false
+  })
+}
+
 onMounted(() => {
   // 进入即上报一次；60s 刷一次 TTL，后端 TTL 120s，保证掉线能在 2 分钟内感知
   doHeartbeat()
   heartbeatTimer = setInterval(doHeartbeat, 60_000)
+  // 前进/后退可能带着滚动位置进场，先同步一次
+  handleHeaderScroll()
+  window.addEventListener('scroll', handleHeaderScroll, { passive: true })
 })
 
 onBeforeUnmount(() => {
@@ -69,6 +86,7 @@ onBeforeUnmount(() => {
     clearInterval(heartbeatTimer)
     heartbeatTimer = null
   }
+  window.removeEventListener('scroll', handleHeaderScroll)
 })
 </script>
 
@@ -94,11 +112,20 @@ onBeforeUnmount(() => {
   padding-inline: 28px max(32px, calc(14px + env(safe-area-inset-right, 0px)));
   margin: 0;
   line-height: var(--ds-header-height);
-  background: rgba(255, 255, 255, 0.78) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-sm);
+  /* 未滚动：面与描边都透明，导航栏与米色背景融为一体 */
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* 滚动后：乳白半透明 + 极浅描边，缓慢浮起而非硬切一堵毛玻璃 */
+#basicLayout .header--scrolled {
+  background-color: var(--ds-surface-glass);
+  border-bottom-color: var(--ds-border-hairline);
 }
 
 #basicLayout .content {

@@ -236,7 +236,7 @@ watch(
   align-items: baseline;
   justify-content: center;
   gap: 1px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  box-shadow: var(--ds-shadow-inset);
 }
 
 .suc-donut-num {
@@ -328,6 +328,6 @@ watch(
   height: 18px;
   border-radius: 50%;
   background: var(--ds-bg-elevated);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  box-shadow: var(--ds-shadow-inset);
 }
 </style>

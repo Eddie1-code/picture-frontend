@@ -487,7 +487,7 @@ onUnmounted(() => {
 }
 
 .candidate-card:hover {
-  box-shadow: var(--ds-shadow-md, 0 4px 14px rgba(44, 40, 37, 0.12));
+  box-shadow: var(--ds-shadow-md);
 }
 
 .candidate-card img {

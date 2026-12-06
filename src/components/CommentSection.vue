@@ -394,7 +394,7 @@ watch(
   min-width: 0;
 }
 .comment-composer-input :deep(textarea) {
-  border-radius: 10px;
+  border-radius: var(--ds-radius-sm);
 }
 .comment-composer-actions {
   display: flex;
@@ -419,7 +419,7 @@ watch(
   border: none;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--ds-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -461,7 +461,7 @@ watch(
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   padding: 0;
   display: inline-flex;
   align-items: center;

@@ -5,6 +5,19 @@
   --ds-bg-page: #ebe6e0;
   --ds-bg-elevated: #f7f4f0;
   --ds-bg-subtle: #f0ebe6;
+  /* 玻璃面与中性薄层：顶栏滚动态 / 侧栏展开浮层 / 选中底色 */
+  --ds-surface-glass: rgba(245, 242, 235, 0.85);
+  --ds-surface-glass-soft: rgba(255, 255, 255, 0.4);
+  --ds-border-hairline: rgba(0, 0, 0, 0.04);
+  --ds-surface-selected: rgba(0, 0, 0, 0.05);
+  /* 悬浮操作组：白玻璃面 + 极浅浮起投影 + 中性悬停薄层 */
+  --ds-surface-float: rgba(255, 255, 255, 0.85);
+  --ds-shadow-float: 0 4px 12px rgba(0, 0, 0, 0.04);
+  --ds-surface-hover: rgba(0, 0, 0, 0.03);
+  /* 悬浮菜单面：米白半透明、与页面同色系 */
+  --ds-surface-panel: rgba(245, 242, 235, 0.95);
+  /* 输入类控件面：比页面底色更亮的米白，靠面而非描边成形 */
+  --ds-surface-field: #fbf9f7;
   --ds-card-face: linear-gradient(165deg, #faf8f5 0%, #f3efe9 55%, #ebe4dc 100%);
   --ds-border-subtle: rgba(44, 40, 37, 0.08);
   --ds-border-strong: rgba(44, 40, 37, 0.14);
@@ -22,6 +35,15 @@
   --ds-shadow-sm: 0 1px 2px rgba(44, 40, 37, 0.06);
   --ds-shadow-md: 0 10px 32px rgba(44, 40, 37, 0.09);
   --ds-shadow-lg: 0 22px 56px rgba(44, 40, 37, 0.12);
+  --ds-shadow-inset: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  --ds-shadow-inset-dark: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --ds-shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --ds-shadow-edge: 8px 0 28px rgba(45, 33, 20, 0.08);
+  --ds-shadow-hairline: 0 1px 0 rgba(44, 40, 37, 0.04);
+  --ds-shadow-dot: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ds-shadow-focus: 0 0 0 3px var(--ds-accent-soft);
+  /* 玻璃面板 1px 内描边：等效 1px border 但不占布局（折叠态 56px 宽度不能被吃掉） */
+  --ds-shadow-inset-line: inset 0 0 0 1px var(--ds-border-subtle);
   --ds-header-height: 64px;
   --ds-footer-height: 52px;
   --ds-content-max: 1320px;
@@ -169,6 +191,25 @@ a:hover {
   background: rgba(255, 255, 255, 0.35);
   background-image: var(--ds-card-texture);
   box-shadow: var(--ds-shadow-sm);
+}
+
+/* —— 玻璃材质工具类：与顶栏 / 侧栏同源；材质只在此定义，组件内勿重复写 backdrop-filter —— */
+.ds-glass-card {
+  background: var(--ds-surface-float);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ds-border-hairline);
+  box-shadow: var(--ds-shadow-float);
+  border-radius: var(--ds-radius-lg);
+}
+
+.ds-glass-popover {
+  background: var(--ds-surface-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--ds-border-hairline);
+  box-shadow: var(--ds-shadow-float);
+  border-radius: var(--ds-radius-lg);
 }
 
 /* —— 路由页统一留白与最大宽度（对齐「兑换会员 / 创建图片」） —— */
@@ -514,7 +555,7 @@ a:hover {
   font-size: 12px !important;
   line-height: 20px !important;
   padding: 0 6px !important;
-  border-radius: 4px !important;
+  border-radius: var(--ds-radius-sm) !important;
 }
 
 .ds-cell-actions-col {
@@ -651,7 +692,7 @@ a:hover {
   height: 30px;
   min-width: 30px;
   padding: 0 !important;
-  border-radius: 8px;
+  border-radius: var(--ds-radius-sm);
   font-size: 15px;
   color: var(--ds-text-secondary);
   border: none;
@@ -756,7 +797,7 @@ a:hover {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--ds-border-subtle);
-  box-shadow: 0 1px 0 rgba(44, 40, 37, 0.04);
+  box-shadow: var(--ds-shadow-hairline);
 }
 
 .ds-admin-batch-strip__left {

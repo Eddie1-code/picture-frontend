@@ -6,7 +6,7 @@
       <p class="ds-page-lead">编辑展示信息与安全设置，头像与昵称将同步到导航与图库展示。</p>
     </header>
 
-    <div class="profile-shell ds-texture-panel">
+    <div class="profile-shell ds-glass-popover">
       <div class="profile-grid">
         <aside class="profile-aside">
           <div class="avatar-card ds-inner-card">
@@ -113,7 +113,7 @@
     </div>
 
     <!-- 隐私设置 -->
-    <section class="privacy-shell ds-texture-panel">
+    <section class="privacy-shell ds-glass-popover">
       <header class="privacy-head">
         <h2 class="privacy-title">隐私设置</h2>
         <p class="privacy-desc">控制其他用户在你的主页上能看到什么、能否联系到你。</p>
@@ -459,12 +459,14 @@ const copyUserId = async () => {
 
 .profile-shell {
   position: relative;
-  border-radius: var(--ds-radius-xl);
-  border: 1px solid var(--ds-border-subtle);
-  box-shadow: var(--ds-shadow-md);
   /* 左右对称留白，减轻「整体偏左」感 */
   padding: 32px clamp(20px, 5vw, 48px) 40px;
   overflow: hidden;
+}
+
+/* hero 面保留 xl 圆角层级，不被工具类的 lg 覆盖（阶段 D-1：xl 22px 维持不变） */
+.profile-shell.ds-glass-popover {
+  border-radius: var(--ds-radius-xl);
 }
 
 .profile-shell > * {
@@ -526,8 +528,8 @@ const copyUserId = async () => {
   border: 1px solid var(--ds-border-subtle);
   background: linear-gradient(145deg, #faf8f5, #ebe4dc);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 8px 24px rgba(44, 40, 37, 0.08);
+    var(--ds-shadow-highlight),
+    var(--ds-shadow-md);
 }
 
 .avatar-img {
@@ -640,10 +642,6 @@ const copyUserId = async () => {
 .privacy-shell {
   margin-top: 28px;
   padding: 26px 32px 30px;
-  border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
-  box-shadow: var(--ds-shadow-soft, 0 8px 24px rgba(0, 0, 0, 0.04));
 }
 .privacy-head {
   margin-bottom: 18px;

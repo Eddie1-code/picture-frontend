@@ -616,7 +616,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(139, 115, 85, 0.22), rgba(139, 115, 85, 0.08));
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
   box-shadow: var(--ds-shadow-sm);
 }
 
@@ -629,7 +629,7 @@ onBeforeUnmount(() => {
   height: 8px;
   border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, #c89b6a, #6b4a2a);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--ds-shadow-dot);
 }
 
 /* 新手提示 */

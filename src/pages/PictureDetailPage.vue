@@ -537,7 +537,7 @@ const doShare = () => {
 
 .picture-detail-tag-pill {
   margin: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--ds-radius-sm) !important;
   border: 1px solid var(--ds-border-subtle) !important;
   background: rgba(255, 255, 255, 0.65) !important;
   color: var(--ds-text-secondary) !important;
@@ -559,10 +559,10 @@ const doShare = () => {
   display: inline-block;
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: var(--ds-radius-sm);
   border: 1px solid var(--ds-border-subtle);
   vertical-align: middle;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: var(--ds-shadow-inset);
 }
 
 .picture-detail-actions {

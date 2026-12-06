@@ -8,7 +8,7 @@
     @open-change="onOpenChange"
   >
     <template #content>
-      <div class="msg-panel" @click.stop @mousedown.stop>
+      <div class="msg-panel ds-glass-popover" @click.stop @mousedown.stop>
         <div class="msg-tabs">
           <button
             v-for="t in tabs"
@@ -340,7 +340,7 @@ defineExpose({ refreshUnread: fetchUnread })
   padding: 0 5px;
   background: #d9534f;
   color: #fff;
-  border-radius: 10px;
+  border-radius: var(--ds-radius-sm);
   font-size: 10px;
   font-weight: 500;
 }
@@ -426,7 +426,7 @@ defineExpose({ refreshUnread: fetchUnread })
   display: inline-flex;
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: var(--ds-radius-sm);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -456,6 +456,9 @@ defineExpose({ refreshUnread: fetchUnread })
   padding: 0 !important;
   border-radius: var(--ds-radius-lg) !important;
   overflow: hidden;
+  /* 玻璃材质由 .msg-panel 的 ds-glass-popover 承担，外层只做圆角裁剪，保留 antd 自带投影 */
+  background-color: transparent;
+  border: none;
 }
 .msg-popover-overlay .ant-popover-inner-content {
   padding: 0 !important;

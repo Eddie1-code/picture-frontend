@@ -17,8 +17,8 @@
         :title="pinned ? '取消固定，改为悬停展开' : '固定展开侧栏'"
         @click="togglePin"
       >
-        <PushpinFilled v-if="pinned" />
-        <MenuUnfoldOutlined v-else />
+        <PushpinOutlined v-if="pinned" />
+        <MenuOutlined v-else />
         <span v-show="expanded" class="sider-collapse-btn-text">
           {{ pinned ? '已固定' : '固定展开' }}
         </span>
@@ -52,10 +52,10 @@ import { computed, h, onMounted, onUnmounted, ref, watch, watchEffect } from 'vu
 import {
   FileTextOutlined,
   FolderOutlined,
-  MenuUnfoldOutlined,
+  MenuOutlined,
   PictureOutlined,
   PlusCircleOutlined,
-  PushpinFilled,
+  PushpinOutlined,
   ReadOutlined,
   StarOutlined,
   TeamOutlined,
@@ -241,44 +241,55 @@ onMounted(() => {
 <style scoped>
 .gs-placeholder {
   position: relative;
-  width: 64px;
+  width: 56px;
   flex-shrink: 0;
   align-self: stretch;
   min-height: 100%;
   overflow: visible;
 }
 
+/*
+ * 折叠态 = 展开态同一块玻璃。关键：玻璃感必须自带，不能只靠 backdrop-filter——
+ * blur 一片纯色还是纯色，管理后台这类平底页面上单靠模糊根本看不出玻璃。
+ * 所以叠三层固定材质：glass-soft 半透底 + card-texture 斜向光泽 + 顶部内高光 + subtle 内描边，
+ * 无论背后是图片还是纯色，面板自身都能读出「磨砂玻璃」。
+ * 撑满视口高度是为了让图标组能在整屏里垂直居中，而不是全堆在上半屏。
+ * backdrop-filter 常驻（而非展开才加）：blur 不能从 none 过渡，常驻才能跟着背景色一起淡入。
+ * 描边用 inset 阴影而非 border：border 会占布局，折叠态 56px 宽被吃掉 2px 会挤到图标被裁。
+ */
 .gs-panel {
   position: sticky;
   top: calc(var(--ds-header-height) + 8px);
   left: 0;
-  width: 64px;
-  background: var(--ds-bg-elevated);
-  border-right: 1px solid var(--ds-border-subtle);
-  padding: 14px 6px 16px;
+  width: 56px;
+  height: calc(100vh - var(--ds-header-height) - var(--ds-footer-height) - 16px);
+  background-color: var(--ds-surface-glass-soft);
+  background-image: var(--ds-card-texture);
+  box-shadow: var(--ds-shadow-highlight), var(--ds-shadow-inset-line);
+  padding: 14px 8px 16px;
   overflow: hidden;
   z-index: 30;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition:
     width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.24s ease,
-    border-color 0.24s ease;
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
   display: flex;
   flex-direction: column;
 }
 
+/*
+ * 展开态在折叠态的玻璃基座上只多一层定向投影，浮出内容之上；
+ * 玻璃面/斜向光泽/内高光/描边全部复用基座（两态同一块玻璃），只有宽度变化过渡。
+ */
 .gs-panel.is-expanded {
   width: 240px;
-  padding: 14px 8px 16px;
-  box-shadow: 8px 0 28px rgba(45, 33, 20, 0.08);
-  border-right-color: transparent;
+  box-shadow: var(--ds-shadow-edge), var(--ds-shadow-highlight), var(--ds-shadow-inset-line);
 }
 
-.gs-panel.is-pinned.is-expanded {
-  box-shadow: none;
-  border-right-color: var(--ds-border-subtle);
-}
-
+/* 折叠态把它也收进图标语言：无底色无描边，悬停/固定时才浮出控件外观 */
 .sider-collapse-btn {
   display: flex;
   align-items: center;
@@ -288,9 +299,9 @@ onMounted(() => {
   height: 40px;
   margin: 0 auto 10px;
   padding: 0;
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--ds-radius-sm);
-  background: rgba(255, 255, 255, 0.5);
+  background: transparent;
   color: var(--ds-text-secondary);
   cursor: pointer;
   overflow: hidden;
@@ -306,6 +317,7 @@ onMounted(() => {
     justify-content 0.24s ease;
 }
 
+/* 展开态只改排版，不重新加回底色/描边，悬停态才能继续生效 */
 .gs-panel.is-expanded .sider-collapse-btn {
   width: calc(100% - 8px);
   margin: 0 4px 10px;
@@ -313,10 +325,10 @@ onMounted(() => {
   justify-content: flex-start;
 }
 
+/* 悬浮只加深图标、垫一层几乎看不见的薄层，不出现白方块 */
 .sider-collapse-btn:hover {
-  color: var(--ds-accent-deep);
-  border-color: var(--ds-accent-soft);
-  background: var(--ds-accent-soft);
+  color: var(--ds-text-primary);
+  background: var(--ds-surface-hover);
 }
 
 .sider-collapse-btn-text {
@@ -325,15 +337,35 @@ onMounted(() => {
 }
 
 .gs-panel.is-pinned .sider-collapse-btn {
-  color: var(--ds-accent-deep);
-  border-color: var(--ds-accent-soft);
-  background: var(--ds-accent-soft);
+  color: var(--ds-text-primary);
+  background: var(--ds-surface-selected);
 }
 
-/* 菜单区自然排布，底部信息卡随内容流动 */
+/*
+ * 菜单区吃掉中间全部剩余高度。
+ * 用 margin-block: auto 而非 justify-content: center 做垂直居中：内容放得下时居中，
+ * 放不下（团队空间多、窗口小）时退回顶部对齐并可滚动，center 会把顶部挤到滚不到的地方。
+ */
 .gs-menu-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gs-menu-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.gs-menu-scroll :deep(.side-menu) {
   flex: 0 0 auto;
-  overflow: visible;
+  margin-block: auto;
 }
 
 /* 底部固定区：用量卡 + 品牌水印 */
@@ -341,7 +373,7 @@ onMounted(() => {
   flex-shrink: 0;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px dashed var(--ds-border-subtle);
+  border-top: 1px solid var(--ds-border-hairline);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -411,12 +443,23 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+/* 选中态收成一块微弱的中性底，不再是大色块 */
 :deep(.side-menu .ant-menu-item-selected) {
+  background-color: var(--ds-surface-selected);
   font-weight: 600;
 }
 
 :deep(.side-menu .ant-menu-item .anticon) {
   font-size: 16px;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+/* 悬浮：轻微放大 + 颜色加深（静止态图标已近黑，加深只能靠转向青铜色才看得出来） */
+:deep(.side-menu .ant-menu-item:hover .anticon) {
+  transform: scale(1.1);
+  color: var(--ds-accent-deep);
 }
 
 :deep(.side-menu .ant-menu-item-group-title) {
@@ -448,9 +491,10 @@ onMounted(() => {
   max-width: 40px !important;
   height: 40px !important;
   line-height: 40px !important;
-  margin: 4px auto !important;
+  /* 上下各 12px → 图标之间净空 24px，给每个图标留呼吸 */
+  margin: 12px auto !important;
   padding: 0 !important;
-  border-radius: 10px !important;
+  border-radius: var(--ds-radius-sm) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -482,6 +526,6 @@ onMounted(() => {
   width: 24px;
   height: 1px;
   background: var(--ds-border-subtle);
-  margin: 6px auto;
+  margin: 11px auto;
 }
 </style>

@@ -192,8 +192,8 @@ function goBack() {
   padding: 24px 28px;
   border-radius: var(--ds-radius-lg);
   border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
-  box-shadow: var(--ds-shadow-soft, 0 8px 24px rgba(0, 0, 0, 0.04));
+  background: var(--ds-bg-elevated);
+  box-shadow: var(--ds-shadow-md);
 }
 .pa-images-grid {
   display: grid;
@@ -219,7 +219,7 @@ function goBack() {
   right: 4px;
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--ds-radius-md);
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
   border: none;

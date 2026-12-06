@@ -530,7 +530,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
 .feature-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--ds-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -592,7 +592,7 @@ const infraStack = ['MySQL', 'Redis', 'COS 对象存储', 'Docker', 'Nginx']
   display: inline-flex;
   align-items: center;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-sm);
   background: rgba(139, 115, 85, 0.08);
   color: var(--ds-text-primary);
   font-size: 12.5px;

@@ -6,7 +6,7 @@
       <p class="ds-page-lead">分享你的作品、见闻与思考，关注感兴趣的创作者。</p>
     </header>
 
-    <div class="forum-bar">
+    <div class="forum-bar ds-glass-card">
       <a-radio-group v-model:value="orderBy" button-style="solid" @change="refresh">
         <a-radio-button value="latest">最新</a-radio-button>
         <a-radio-button value="hot">热门</a-radio-button>
@@ -123,9 +123,6 @@ onMounted(fetchList)
   gap: 12px;
   padding: 14px 18px;
   margin-bottom: 18px;
-  border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
   flex-wrap: wrap;
 }
 .forum-search {

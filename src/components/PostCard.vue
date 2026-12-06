@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card ds-texture-panel" :data-post-id="post.id">
+  <article class="post-card ds-glass-card" :data-post-id="post.id">
     <header class="pc-head">
       <div class="pc-author" @click="goAuthor">
         <a-avatar :size="40" :src="post.user?.userAvatar" />
@@ -293,10 +293,6 @@ function onDelete() {
 <style scoped>
 .post-card {
   padding: 18px 22px 14px;
-  border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
-  box-shadow: var(--ds-shadow-soft, 0 6px 20px rgba(0, 0, 0, 0.04));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -305,7 +301,7 @@ function onDelete() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
 }
 .pc-author {
   display: flex;
@@ -336,7 +332,8 @@ function onDelete() {
 .pc-head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 .pc-body {
   cursor: pointer;

@@ -259,8 +259,8 @@ defineExpose({
   overflow: hidden;
   flex-shrink: 0;
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 8px 24px rgba(44, 40, 37, 0.12);
+    var(--ds-shadow-inset-dark),
+    var(--ds-shadow-md);
   background: linear-gradient(145deg, #faf8f5, #ebe4dc);
 }
 

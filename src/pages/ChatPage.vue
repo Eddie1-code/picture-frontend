@@ -1,6 +1,6 @@
 <template>
   <div class="chat-page ds-page ds-page--wide">
-    <div class="chat-shell">
+    <div class="chat-shell ds-glass-card">
       <!-- 左：会话列表 -->
       <aside class="chat-side">
         <div class="side-head">
@@ -436,10 +436,7 @@ watch(
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 0;
   min-height: 70vh;
-  border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--ds-radius-lg);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.6);
 }
 .chat-side {
   border-right: 1px solid var(--ds-border-subtle);
@@ -575,8 +572,8 @@ watch(
 .msg-bubble {
   max-width: 60%;
   padding: 8px 12px;
-  border-radius: 14px;
-  background: #fff;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-selected);
   border: 1px solid var(--ds-border-subtle);
   word-break: break-word;
   line-height: 1.5;
@@ -591,7 +588,7 @@ watch(
 .msg-img {
   max-width: 240px;
   max-height: 300px;
-  border-radius: 8px;
+  border-radius: var(--ds-radius-sm);
   display: block;
 }
 .chat-foot {
@@ -599,7 +596,7 @@ watch(
   gap: 8px;
   padding: 10px 12px;
   border-top: 1px solid var(--ds-border-subtle);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--ds-surface-hover);
   align-items: flex-end;
 }
 .chat-foot-actions {

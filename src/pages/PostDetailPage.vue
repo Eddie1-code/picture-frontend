@@ -77,7 +77,7 @@ onMounted(fetchPost)
   padding: 18px 24px 22px;
   border-radius: var(--ds-radius-lg);
   border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-elevated, #fff);
+  background: var(--ds-bg-elevated);
 }
 .pd-comments-head h3 {
   margin: 0 0 12px;

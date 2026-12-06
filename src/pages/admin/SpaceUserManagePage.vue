@@ -212,7 +212,7 @@ const goToAnalyzeAll = () => {
 }
 
 .review-btn {
-  border-radius: 20px;
+  border-radius: var(--ds-radius-xl);
   border-width: 1.5px;
   min-width: 64px;
   margin-bottom: 8px;

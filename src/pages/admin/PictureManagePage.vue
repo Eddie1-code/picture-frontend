@@ -83,7 +83,7 @@
           </a-tooltip>
         </template>
         <template v-else-if="column.dataIndex === 'url'">
-          <a-image :src="record.url" :width="88" :height="88" style="object-fit: cover; border-radius: 8px" />
+          <a-image :src="record.url" :width="88" :height="88" style="object-fit: cover; border-radius: var(--ds-radius-sm)" />
         </template>
         <template v-else-if="column.dataIndex === 'name'">
           <span class="cell-strong">{{ record.name || '—' }}</span>
@@ -571,7 +571,7 @@ onMounted(() => {
   font-size: 12px !important;
   line-height: 20px !important;
   padding: 0 6px !important;
-  border-radius: 4px !important;
+  border-radius: var(--ds-radius-sm) !important;
 }
 
 .cell-pic-info {
