@@ -35,8 +35,33 @@
         />
       </div>
 
-      <!-- 右侧：账号 / 登录 -->
+      <!-- 右侧：全局搜索 / 账号 / 登录 -->
       <div class="header-cell header-cell--user">
+        <!-- 首页 Hero 在视口内时不显示顶栏搜索，避免与 Hero 大搜索框重复 -->
+        <template v-if="showHeaderSearch">
+          <div class="header-search-slot" :class="{ 'is-open': mobileSearchOpen }">
+            <form class="header-search" role="search" @submit.prevent="submitSearch">
+              <SearchOutlined class="header-search__icon" />
+              <input
+                v-model="headerSearchText"
+                class="header-search__input"
+                type="search"
+                placeholder="搜索图片…"
+                aria-label="搜索图片"
+                @keydown.esc="mobileSearchOpen = false"
+              />
+            </form>
+          </div>
+          <button
+            type="button"
+            class="header-search-toggle"
+            :aria-expanded="mobileSearchOpen"
+            aria-label="搜索图片"
+            @click="mobileSearchOpen = !mobileSearchOpen"
+          >
+            <SearchOutlined />
+          </button>
+        </template>
         <template v-if="loginUserStore.loginUser.id">
           <MessageCenterPopover class="header-social-entry" />
           <ChatEntry class="header-social-entry" />
@@ -120,10 +145,12 @@ import {
   LogoutOutlined,
   DownOutlined,
   StarOutlined,
+  SearchOutlined,
 } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
+import { useUiChromeStore } from '@/stores/useUiChromeStore.ts'
 import { userLogoutUsingPost } from '@/api/userController.ts'
 import { getFollowStatUsingGet } from '@/api/social.ts'
 import { getPendingReviewCountUsingGet } from '@/api/pictureController.ts'
@@ -134,8 +161,38 @@ import VipBadge from '@/components/VipBadge.vue'
 import AdminBadge from '@/components/AdminBadge.vue'
 
 const loginUserStore = useLoginUserStore()
+const uiChromeStore = useUiChromeStore()
 
 const router = useRouter()
+const route = useRoute()
+
+// 全局搜索：首页 Hero 大搜索框在视口内时隐藏，进入列表 / 其他页面后显示
+const showHeaderSearch = computed(
+  () => route.path !== '/' || uiChromeStore.homeHeaderSearchVisible,
+)
+
+const headerSearchText = ref('')
+const mobileSearchOpen = ref(false)
+
+// 顶栏搜索被隐藏时收起窄屏搜索面板，避免下次出现时处于展开态
+watch(showHeaderSearch, (visible) => {
+  if (!visible) mobileSearchOpen.value = false
+})
+
+watch(
+  () => route.query.searchText,
+  (value) => {
+    headerSearchText.value = typeof value === 'string' ? value : ''
+  },
+  { immediate: true },
+)
+
+function submitSearch() {
+  const text = headerSearchText.value.trim()
+  mobileSearchOpen.value = false
+  // 图库列表即首页信息流；带 query 进入时 HomePage 会自动按关键词筛选
+  router.push({ path: '/', query: text ? { searchText: text } : {} })
+}
 
 const originItems = [
   {
@@ -300,15 +357,16 @@ const filterMenus = (menus = [] as MenuProps['items']) => {
 const items = computed<MenuProps['items']>(() => {
   const filtered = filterMenus(originItems)
   if (!filtered) return filtered
-  return filtered.map(item => {
-    if (item && (item as any).key === '/admin/pictureManage' && pendingReviewCount.value > 0) {
+  return filtered.map((item) => {
+    const key = (item as { key?: string } | null)?.key
+    if (key === '/admin/pictureManage' && pendingReviewCount.value > 0) {
       return {
         ...item,
         label: `图片管理 (${pendingReviewCount.value})`,
       }
     }
     return item
-  })
+  }) as MenuProps['items']
 })
 
 router.afterEach((to) => {
@@ -317,13 +375,13 @@ router.afterEach((to) => {
 </script>
 
 <style scoped>
-/* 左 Logo | 中菜单（auto 列天然落在中间）| 右账号 — 两侧 1fr 等分剩余空间 */
+/* 左 Logo | 中菜单（弹性居中）| 右搜索与账号；右侧内容增多时菜单可横向滚动 */
 .header-row {
   box-sizing: border-box;
   max-width: var(--ds-content-max);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 18px;
   width: 100%;
@@ -365,6 +423,114 @@ router.afterEach((to) => {
 
 .header-social-entry {
   flex-shrink: 0;
+}
+
+/* ---- 顶栏全局搜索：紧凑输入框常驻，窄屏收进图标面板 ---- */
+.header-search-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: clamp(150px, 15vw, 210px);
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.2s ease-in-out,
+    background-color 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
+}
+
+.header-search:focus-within {
+  border-color: var(--ds-accent);
+  background: var(--ds-glass-bg-strong);
+  box-shadow: 0 0 0 3px var(--ds-accent-soft);
+}
+
+.header-search__icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--ds-text-muted);
+}
+
+.header-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ds-text-primary);
+}
+
+.header-search__input::placeholder {
+  color: var(--ds-text-muted);
+}
+
+.header-search-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font-size: 17px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out;
+}
+
+.header-search-toggle:hover {
+  background: rgba(139, 115, 85, 0.08);
+  color: var(--ds-accent-deep);
+}
+
+@media (max-width: 1023px) {
+  .header-search-slot {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    margin: 0;
+    padding: 8px 16px 12px;
+    background: rgba(247, 246, 240, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ds-border-subtle);
+    box-shadow: 0 12px 24px rgba(44, 40, 37, 0.06);
+  }
+
+  .header-search-slot.is-open {
+    display: flex;
+  }
+
+  .header-search {
+    width: 100%;
+    height: 40px;
+    background: var(--ds-glass-bg);
+  }
+
+  .header-search-toggle {
+    display: inline-flex;
+  }
 }
 
 .brand-link {
@@ -516,8 +682,9 @@ router.afterEach((to) => {
 }
 
 :deep(.top-menu.ant-menu-horizontal) {
+  display: flex !important;
   justify-content: center;
-  flex-wrap: nowrap;
+  flex-wrap: nowrap !important;
   border-bottom: none !important;
   background: transparent;
   line-height: calc(var(--ds-header-height) - 2px);
@@ -525,7 +692,7 @@ router.afterEach((to) => {
 }
 
 :deep(.top-menu .ant-menu-item) {
-  padding-inline: 14px;
+  padding-inline: 8px;
   font-weight: 500;
   flex-shrink: 0;
 }
@@ -610,7 +777,10 @@ router.afterEach((to) => {
   min-width: 186px;
   max-width: min(232px, 78vw);
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   box-shadow: var(--ds-shadow-md);
   overflow: hidden;
 }
@@ -736,5 +906,32 @@ router.afterEach((to) => {
 .dropdown-action-btn--danger:hover {
   background: rgba(166, 93, 87, 0.12);
   color: #8b3b35;
+}
+
+/* 窄屏：只保留中文品牌与头像，避免品牌文案换行后与搜索/账号互相挤压 */
+@media (max-width: 767px) {
+  .header-row {
+    column-gap: 10px;
+  }
+
+  .logo-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .title-zh {
+    font-size: 18px;
+  }
+
+  .title-en,
+  .title-dot,
+  .tagline,
+  .user-name {
+    display: none;
+  }
+
+  .header-cell--user {
+    gap: 2px;
+  }
 }
 </style>

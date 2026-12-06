@@ -3,7 +3,7 @@
     <!-- 网格（空间详情等） -->
     <template v-if="layout === 'grid'">
       <a-list
-        :grid="{ gutter: [8, 12], xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 6 }"
+        :grid="{ gutter: [12, 24], xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 6 }"
         :data-source="dataList"
         :loading="loading"
       >
@@ -43,6 +43,7 @@
                 :can-edit="canEdit"
                 :can-delete="canDelete"
                 :natural-height="true"
+                variant="minimal"
                 @card-click="doClickPicture"
                 @search="doSearch"
                 @share="doShare"
@@ -130,22 +131,19 @@ onBeforeUnmount(() => {
   ro?.disconnect()
 })
 
+/** 瀑布流：最小列宽与列间距（与样式中的 gap 保持一致） */
+const WATERFALL_MIN_COL = 240
+const WATERFALL_GAP = 24
+
 const columnCount = computed(() => {
   const w = containerWidth.value || 1200
-  if (w < 520) {
-    return 2
-  }
-  if (w < 768) {
-    return 2
-  }
-  if (w < 1100) {
-    return 3
-  }
-  if (w < 1400) {
-    return 4
-  }
-  return 5
+  // 以 240px 最小列宽推导可容纳的列数；窄屏保底 2 列，宽屏最多 5 列
+  const fit = Math.floor((w + WATERFALL_GAP) / (WATERFALL_MIN_COL + WATERFALL_GAP))
+  return Math.min(5, Math.max(2, fit))
 })
+
+/** 标题 + 最多两个标签的估算高度（与 minimal 卡片样式同步） */
+const WATERFALL_META_H = 60
 
 function estimateHeight(picture: API.PictureVO, colW: number): number {
   const w = picture.picWidth
@@ -156,7 +154,7 @@ function estimateHeight(picture: API.PictureVO, colW: number): number {
   } else {
     imgH = colW * 1.15
   }
-  return imgH + 118
+  return imgH + WATERFALL_META_H
 }
 
 const columnItems = computed(() => {
@@ -169,7 +167,7 @@ const columnItems = computed(() => {
     return Array.from({ length: Math.max(n, 1) }, () => [] as API.PictureVO[])
   }
   const totalW = Math.max(containerWidth.value || 800, 320)
-  const colW = (totalW - 20 * (n - 1)) / n
+  const colW = (totalW - WATERFALL_GAP * (n - 1)) / n
   const cols: API.PictureVO[][] = Array.from({ length: n }, () => [])
   const heights = Array(n).fill(0)
 
@@ -181,7 +179,7 @@ const columnItems = computed(() => {
       }
     }
     cols[minI].push(picture)
-    heights[minI] += estimateHeight(picture, colW) + 20
+    heights[minI] += estimateHeight(picture, colW) + WATERFALL_GAP
   }
   return cols
 })
@@ -241,7 +239,7 @@ const doShare = (picture: API.PictureVO, e: Event) => {
 .waterfall {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
 }
 
@@ -250,21 +248,6 @@ const doShare = (picture: API.PictureVO, e: Event) => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.waterfall__cell {
-  animation: tile-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes tile-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  gap: 24px;
 }
 </style>

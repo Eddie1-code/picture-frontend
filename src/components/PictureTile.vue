@@ -1,8 +1,14 @@
 <template>
-  <a-card class="picture-tile" hoverable @click="onCardClick">
+  <a-card
+    class="picture-tile"
+    :class="{ 'picture-tile--minimal': isMinimal }"
+    :body-style="minimalBodyStyle"
+    hoverable
+    @click="onCardClick"
+  >
     <template #cover>
       <div class="cover-wrap">
-        <div class="cover-texture" aria-hidden="true" />
+        <div v-if="!isMinimal" class="cover-texture" aria-hidden="true" />
         <img
           class="cover-img"
           :class="{ 'cover-img--natural': naturalHeight }"
@@ -14,9 +20,13 @@
         />
       </div>
     </template>
-    <a-card-meta class="card-meta" :title="picture.name">
+    <a-card-meta
+      class="card-meta"
+      :class="{ 'card-meta--minimal': isMinimal }"
+      :title="picture.name"
+    >
       <template #description>
-        <a-flex wrap="wrap" gap="small">
+        <a-flex v-if="!isMinimal" wrap="wrap" gap="small">
           <a-tag class="meta-tag meta-tag--category" color="default">
             {{ picture.category ?? '默认' }}
           </a-tag>
@@ -25,7 +35,7 @@
           </a-tag>
         </a-flex>
         <div
-          v-if="picture.user?.id"
+          v-if="!isMinimal && picture.user?.id"
           class="tile-author"
           role="link"
           tabindex="0"
@@ -35,6 +45,12 @@
         >
           <a-avatar :size="20" :src="picture.user?.userAvatar" />
           <span class="tile-author-name">{{ picture.user?.userName || '匿名作者' }}</span>
+        </div>
+        <div v-else-if="isMinimal && displayTags.length" class="minimal-tags">
+          <template v-for="(tag, index) in displayTags" :key="tag">
+            <span v-if="index > 0" class="minimal-tag-sep" aria-hidden="true">|</span>
+            <span class="meta-tag meta-tag--minimal">{{ tag }}</span>
+          </template>
         </div>
       </template>
     </a-card-meta>
@@ -73,12 +89,15 @@ const props = withDefaults(
     canDelete?: boolean
     /** 瀑布流：按图片比例自适应高度 */
     naturalHeight?: boolean
+    /** minimal：首页瀑布流极简卡片，只保留标题与最多两个核心标签 */
+    variant?: 'default' | 'minimal'
   }>(),
   {
     showOp: false,
     canEdit: false,
     canDelete: false,
     naturalHeight: false,
+    variant: 'default',
   },
 )
 
@@ -91,6 +110,18 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+
+const isMinimal = computed(() => props.variant === 'minimal')
+
+const minimalBodyStyle = computed(() =>
+  isMinimal.value ? { padding: '12px 2px 2px', background: 'transparent' } : undefined,
+)
+
+/** 去掉“栖图官方”这类重复冗余标签，最多展示两个核心标签 */
+const REDUNDANT_TAGS = new Set(['栖图官方', '官方'])
+const displayTags = computed(() =>
+  (props.picture.tags ?? []).filter((tag) => tag && !REDUNDANT_TAGS.has(tag)).slice(0, 2),
+)
 
 const onCardClick = () => {
   emit('card-click', props.picture)
@@ -130,23 +161,21 @@ const coverStyle = computed(() => {
 <style scoped>
 .picture-tile {
   position: relative;
-}
-
-.picture-tile {
-  position: relative;
   overflow: hidden;
   border-radius: var(--ds-radius-lg) !important;
   border: 1px solid var(--ds-border-subtle) !important;
-  background: var(--ds-card-face, var(--ds-bg-elevated)) !important;
-  box-shadow: var(--ds-shadow-sm);
+  /* 图片下方文字区与页面同底色，不再出现卡片自身的色差 */
+  background: transparent !important;
+  /* 静态不抢焦点，悬浮时才出现轻微阴影 */
+  box-shadow: none;
   transition:
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out;
 }
 
 .picture-tile:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--ds-shadow-lg);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .cover-wrap {
@@ -172,7 +201,11 @@ const coverStyle = computed(() => {
   width: 100%;
   height: 200px;
   object-fit: cover;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* 默认略降饱和，悬停恢复原色，让图库更安静 */
+  filter: saturate(0.85);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
 }
 
 .cover-img--natural {
@@ -182,20 +215,27 @@ const coverStyle = computed(() => {
 
 .picture-tile:hover .cover-img {
   transform: scale(1.04);
+  filter: saturate(1);
+}
+
+/* Ant 默认 -4px 的负外边距会吃掉图与标题的间距，归零后正文 12px 就是真实间距 */
+:deep(.card-meta.ant-card-meta) {
+  margin: 0 !important;
 }
 
 :deep(.card-meta .ant-card-meta-title) {
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: var(--ds-text-primary) !important;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0;
+  color: #333 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 :deep(.card-meta .ant-card-meta-description) {
-  margin-top: 8px !important;
+  margin-top: 5px !important;
+  color: #999 !important;
 }
 
 .tile-author {
@@ -233,19 +273,29 @@ const coverStyle = computed(() => {
   color: var(--ds-accent-deep);
 }
 
+/* 去胶囊化：标签回归纯文本，降低视觉噪音 */
 .meta-tag {
   margin: 0 !important;
-  border-radius: 6px !important;
-  font-size: 12px !important;
+  padding: 0 !important;
   border: none !important;
-  background: rgba(44, 40, 37, 0.06) !important;
-  color: var(--ds-text-secondary) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+  color: #999 !important;
 }
 
 .meta-tag--category {
-  background: rgba(139, 115, 85, 0.12) !important;
-  color: var(--ds-accent) !important;
-  font-weight: 600;
+  color: #999 !important;
+  font-weight: 400 !important;
+}
+
+/* 卡片副标签之间用细竖线分隔（仅默认卡片） */
+.picture-tile:not(.picture-tile--minimal) .meta-tag + .meta-tag::before {
+  content: '|';
+  margin-right: 6px;
+  color: #ccc;
+  font-weight: 400;
 }
 
 :deep(.picture-tile .ant-card-actions) {
@@ -258,6 +308,74 @@ const coverStyle = computed(() => {
 }
 
 :deep(.picture-tile .ant-card-body) {
-  padding: 14px 16px 12px !important;
+  padding: 12px 16px 12px !important;
+}
+
+/* ---------- 首页瀑布流：极简卡片（去底板 / 16px 圆角 / 信息降噪） ---------- */
+.picture-tile--minimal {
+  border-radius: var(--ds-radius-lg) !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: none;
+}
+
+.picture-tile--minimal:hover {
+  transform: none;
+  box-shadow: none !important;
+}
+
+.picture-tile--minimal .cover-wrap {
+  border-radius: var(--ds-radius-lg);
+  background: rgba(44, 40, 37, 0.045);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+/* 图片与标题固定 12px 间距，文字与图片左边缘对齐 */
+:deep(.picture-tile--minimal .ant-card-body) {
+  padding: 12px 2px 2px !important;
+}
+
+.picture-tile--minimal:hover .cover-wrap {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+:deep(.card-meta--minimal .ant-card-meta-title) {
+  font-family: var(--ds-font-display);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: #333 !important;
+}
+
+:deep(.card-meta--minimal .ant-card-meta-description) {
+  margin-top: 4px !important;
+}
+
+.minimal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  row-gap: 2px;
+}
+
+.minimal-tag-sep {
+  font-size: 11px;
+  line-height: 1;
+  color: #cfcac2;
+  user-select: none;
+}
+
+:deep(.card-meta--minimal .meta-tag--minimal) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  color: #999 !important;
 }
 </style>

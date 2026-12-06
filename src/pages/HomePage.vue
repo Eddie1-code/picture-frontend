@@ -1,84 +1,134 @@
 <template>
-  <div id="homePage" class="ds-page">
-    <header class="ds-page-hero">
-      <p class="ds-hero-eyebrow">公共图库</p>
-      <h1 class="ds-page-title">探索灵感，收藏每一帧画面</h1>
-      <p class="ds-page-lead">按分类与标签筛选，在海量高清素材中快速找到所需。</p>
-    </header>
+  <div id="homePage" class="home-page">
+    <ArchiveHero
+      :items="heroItems"
+      :loading="heroLoading"
+      v-model:search-text="searchParams.searchText"
+      @search="doSearch"
+    />
 
-    <div class="search-card">
-      <div class="hero-search-unified" role="search">
-        <a-input
-          v-model:value="searchParams.searchText"
-          placeholder="搜索图片名称、标签或关键词…"
-          size="large"
-          :bordered="false"
-          allow-clear
-          class="hero-search-input"
-          @pressEnter="doSearch"
-        />
-        <a-button type="primary" size="large" class="hero-search-btn" @click="doSearch">搜索</a-button>
-      </div>
-    </div>
-
-    <div class="filters-panel ds-filter-panel">
-      <a-tabs v-model:activeKey="selectedCategory" class="category-tabs" @change="doSearch">
-        <a-tab-pane key="all" tab="全部" />
-        <a-tab-pane v-for="category in categoryList" :key="category" :tab="category" />
-      </a-tabs>
-      <div class="tag-bar">
-        <span class="tag-label">标签</span>
-        <a-space :size="[0, 8]" wrap>
-          <a-checkable-tag
-            v-for="(tag, index) in tagList"
-            :key="tag"
-            v-model:checked="selectedTagList[index]"
-            class="filter-tag"
-            @change="doSearch"
+    <div class="home-content ds-page">
+      <div class="filters-panel ds-filter-panel">
+        <a-tabs v-model:activeKey="selectedCategory" class="category-tabs" @change="doSearch">
+          <a-tab-pane key="all" tab="全部" />
+          <a-tab-pane v-for="category in categoryList" :key="category" :tab="category" />
+        </a-tabs>
+        <div class="tag-bar">
+          <div
+            ref="tagListRef"
+            class="tag-list"
+            :class="{ 'is-expanded': tagsExpanded }"
           >
-            {{ tag }}
-          </a-checkable-tag>
-        </a-space>
+            <button
+              v-for="(tag, index) in tagList"
+              :key="tag"
+              type="button"
+              class="filter-tag"
+              :class="{ 'is-active': selectedTagList[index] }"
+              :aria-pressed="!!selectedTagList[index]"
+              @click="toggleTag(index)"
+            >
+              {{ tag }}
+            </button>
+          </div>
+          <button
+            v-if="canExpandTags"
+            type="button"
+            class="tag-toggle"
+            :aria-expanded="tagsExpanded"
+            @click="tagsExpanded = !tagsExpanded"
+          >
+            <span>{{ tagsExpanded ? '收起' : '展开' }}</span>
+            <DownOutlined class="tag-toggle__icon" :class="{ 'is-flipped': tagsExpanded }" />
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="home-list-stage">
-      <PictureList layout="grid" :dataList="dataList" :loading="loading" />
-    </div>
+      <div class="home-list-stage">
+        <PictureList layout="waterfall" :dataList="dataList" :loading="loading" />
+      </div>
 
-    <div class="pagination-wrap ds-pagination-bar">
-      <a-pagination
-        v-model:current="searchParams.current"
-        v-model:pageSize="searchParams.pageSize"
-        :total="total"
-        :show-size-changer="true"
-        :show-total="(t) => `共 ${t} 张`"
-        @change="onPageChange"
-      />
+      <div class="pagination-wrap ds-pagination-bar">
+        <a-pagination
+          v-model:current="searchParams.current"
+          v-model:pageSize="searchParams.pageSize"
+          :total="total"
+          :show-size-changer="true"
+          @change="onPageChange"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { DownOutlined } from '@ant-design/icons-vue'
 import {
   listPictureTagCategoryUsingGet,
   listPictureVoByPageUsingPost,
 } from '@/api/pictureController.ts'
 import { message } from 'ant-design-vue'
 import PictureList from '@/components/PictureList.vue'
+import ArchiveHero from '@/components/home/ArchiveHero.vue'
+import { useUiChromeStore } from '@/stores/useUiChromeStore.ts'
+
+const route = useRoute()
+const uiChromeStore = useUiChromeStore()
 
 // 定义数据
 const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
 const loading = ref(true)
 
-// 搜索条件
+// 首页档案带：首次加载后冻结一份快照，搜索/筛选/翻页不再改变
+const heroItems = ref<API.PictureVO[]>([])
+const heroLoading = ref(true)
+let heroSettled = false
+
+function settleHero() {
+  if (heroSettled) {
+    return
+  }
+  heroSettled = true
+  heroLoading.value = false
+  if (dataList.value.length) {
+    heroItems.value = dataList.value.slice(0, 12)
+  }
+}
+
+// searchText 通过顶栏全局搜索带入
+// Hero 大搜索框仍在顶栏下方时，顶栏不出搜索；它滚出后才显示顶栏搜索，
+// 保证首页任何滚动位置都不会同时出现两个搜索入口。
+let barObserver: IntersectionObserver | null = null
+
+function bindHeaderSearchObserver() {
+  barObserver?.disconnect()
+  const bar = document.querySelector<HTMLElement>('.archive-bar')
+  if (!bar || typeof IntersectionObserver === 'undefined') {
+    uiChromeStore.setHomeHeaderSearchVisible(true)
+    return
+  }
+  barObserver = new IntersectionObserver(
+    ([entry]) => {
+      uiChromeStore.setHomeHeaderSearchVisible(!entry.isIntersecting)
+    },
+    { rootMargin: '-64px 0px 0px 0px', threshold: 0 },
+  )
+  barObserver.observe(bar)
+}
+
+uiChromeStore.resetHomeHeaderSearchVisible()
+
+// 搜索条件（顶栏全局搜索通过 ?searchText= 带入）
+const initialSearchText = typeof route.query.searchText === 'string' ? route.query.searchText : ''
 const searchParams = reactive<API.PictureQueryRequest>({
   current: 1,
   pageSize: 10,
   sortField: 'createTime',
   sortOrder: 'descend',
+  searchText: initialSearchText,
 })
 
 const categoryList = ref<string[]>([])
@@ -86,40 +136,90 @@ const selectedCategory = ref<string>('all')
 const tagList = ref<string[]>([])
 const selectedTagList = ref<boolean[]>([])
 
+// 标签区：默认只展示一行，右侧「展开 / 收起」
+const tagsExpanded = ref(false)
+const canExpandTags = ref(false)
+const tagListRef = ref<HTMLElement | null>(null)
+
+// 折叠态行高，与 .tag-list 的 max-height 保持一致
+const TAG_COLLAPSED_HEIGHT = 20
+
+function toggleTag(index: number) {
+  selectedTagList.value[index] = !selectedTagList.value[index]
+  doSearch()
+}
+
+function measureTagOverflow() {
+  const el = tagListRef.value
+  if (!el) return
+  // 与折叠行高比较而非 clientHeight：收起动画进行中 clientHeight 仍是展开高度
+  canExpandTags.value = el.scrollHeight > TAG_COLLAPSED_HEIGHT + 2
+}
+
+function onViewportResize() {
+  measureTagOverflow()
+}
+
+watch(
+  tagList,
+  () => {
+    nextTick(measureTagOverflow)
+  },
+  { flush: 'post' },
+)
+
+onMounted(() => {
+  window.addEventListener('resize', onViewportResize)
+  nextTick(measureTagOverflow)
+  nextTick(bindHeaderSearchObserver)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onViewportResize)
+  barObserver?.disconnect()
+  barObserver = null
+  uiChromeStore.resetHomeHeaderSearchVisible()
+})
+
 // 分页参数
 const onPageChange = (page: number, pageSize: number) => {
-    searchParams.current = page
-    searchParams.pageSize = pageSize
-    fetchData()
+  searchParams.current = page
+  searchParams.pageSize = pageSize
+  fetchData()
 }
 
 // 获取数据
 const fetchData = async () => {
   loading.value = true
-  // 转换搜索参数
-  const params = {
-    ...searchParams,
-    tags: [] as string[],
-  }
-  if (selectedCategory.value !== 'all') {
-    params.category = selectedCategory.value
-  }
-  selectedTagList.value.forEach((useTag, index) => {
-    if (useTag) {
-      //params.tags.push(tagList.value[index])
-      params.tags.push(tagList.value[index])
+  try {
+    // 转换搜索参数
+    const params = {
+      ...searchParams,
+      tags: [] as string[],
     }
-  })
-  const res = await listPictureVoByPageUsingPost(params)
-  if (res.data.data) {
-    dataList.value = res.data.data.records ?? []
-    total.value = res.data.data.total ?? 0
-  } else {
-    message.error('获取数据失败，' + res.data.message)
+    if (selectedCategory.value !== 'all') {
+      params.category = selectedCategory.value
+    }
+    selectedTagList.value.forEach((useTag, index) => {
+      if (useTag) {
+        //params.tags.push(tagList.value[index])
+        params.tags.push(tagList.value[index])
+      }
+    })
+    const res = await listPictureVoByPageUsingPost(params)
+    if (res.data.data) {
+      dataList.value = res.data.data.records ?? []
+      total.value = Number(res.data.data.total ?? 0)
+    } else {
+      message.error('获取数据失败，' + res.data.message)
+    }
+  } catch {
+    message.error('获取数据失败')
+  } finally {
+    loading.value = false
+    settleHero()
   }
-  loading.value = false
 }
-
 
 //搜索
 const doSearch = () => {
@@ -127,6 +227,17 @@ const doSearch = () => {
   searchParams.current = 1
   fetchData()
 }
+
+// 顶栏搜索提交到 /?searchText= 时（当前已停留在首页），同步刷新列表
+watch(
+  () => route.query.searchText,
+  (value) => {
+    const text = typeof value === 'string' ? value : ''
+    if (text === searchParams.searchText) return
+    searchParams.searchText = text
+    doSearch()
+  },
+)
 
 // 获取标签和分类选项
 const getTagCategoryOptions = async () => {
@@ -139,7 +250,6 @@ const getTagCategoryOptions = async () => {
     message.error('获取标签分类列表失败，' + res.data.message)
   }
 }
-
 
 onMounted(() => {
   getTagCategoryOptions()
@@ -157,137 +267,214 @@ onMounted(() => {
   min-height: auto;
 }
 
-/*
- * 自定义输入 + 按钮：同一胶囊容器完整包裹（参考图2：白底胶囊 + 独立圆角主按钮）
- * 宽度适中，不拉满整屏
- */
-.search-card {
-  max-width: min(520px, 92vw);
-  margin: 0 auto 28px;
-  padding: 0 12px;
+/* 首页档案带通栏，向上抵消 BasicLayout 的 24px 内容上边距 */
+.home-page {
+  margin-top: -24px;
 }
 
-.hero-search-unified {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 5px 6px 5px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--ds-border-subtle);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
-    0 2px 12px rgba(44, 40, 37, 0.07);
-}
-
-.hero-search-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.hero-search-input :deep(.ant-input) {
-  font-size: 15px;
-  line-height: 1.45;
-  background: transparent !important;
-  color: var(--ds-text-primary);
-}
-
-.hero-search-input :deep(.ant-input::placeholder) {
-  color: var(--ds-text-muted);
-}
-
-.hero-search-input :deep(.ant-input:focus),
-.hero-search-input :deep(.ant-input-focused) {
-  box-shadow: none !important;
-}
-
-.hero-search-input :deep(.ant-input-affix-wrapper) {
-  padding: 4px 8px 4px 0;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.hero-search-btn {
-  flex-shrink: 0;
-  height: 42px !important;
-  min-width: 88px;
-  padding: 0 22px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.02em;
-  border-radius: 999px !important;
-  border: none !important;
-  background: linear-gradient(180deg, var(--ds-accent) 0%, var(--ds-accent-deep) 100%) !important;
-  color: #fff !important;
-  box-shadow:
-    0 1px 2px rgba(44, 40, 37, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-.hero-search-btn:hover {
-  background: linear-gradient(180deg, #9a8062 0%, var(--ds-accent-deep) 100%) !important;
-  color: #fff !important;
-}
-
+/* 筛选区与全站同底色：只保留一条细分隔线，不再叠一张半透明白卡 */
 .filters-panel {
+  padding: 6px 4px 4px;
+  margin-bottom: 22px;
+  background: transparent !important;
+  background-image: none !important;
+  border: none;
   border-bottom: 1px solid var(--ds-border-subtle);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 :deep(.category-tabs .ant-tabs-nav) {
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
+/* 分类：更大字号、更重字重，作为一级导航 */
 :deep(.category-tabs .ant-tabs-tab) {
-  font-weight: 500;
+  padding: 10px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #8c8880;
+  transition: color 0.2s ease-in-out;
 }
 
+:deep(.category-tabs .ant-tabs-tab:hover) {
+  color: #333;
+}
+
+:deep(.category-tabs .ant-tabs-tab + .ant-tabs-tab) {
+  margin-left: 28px;
+}
+
+:deep(.category-tabs .ant-tabs-tab-active .ant-tabs-tab-btn) {
+  color: var(--ds-ink, #17130f) !important;
+  font-weight: 700;
+}
+
+:deep(.category-tabs .ant-tabs-ink-bar) {
+  height: 2px !important;
+  background: var(--ds-ink, #17130f) !important;
+}
+
+/* 标签：二级信息，与分类拉开 16px，左侧与分类 Tab 对齐 */
 .tag-bar {
   display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 0 0 4px;
+}
+
+.tag-list {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px 12px;
-  margin-top: 8px;
-  padding: 4px 0 12px;
+  column-gap: 20px;
+  row-gap: 8px;
+  max-height: 20px;
+  overflow: hidden;
+  transition: max-height 0.28s ease-in-out;
 }
 
-.tag-label {
-  flex-shrink: 0;
-  margin-top: 4px;
+.tag-list.is-expanded {
+  max-height: 640px;
+}
+
+.filter-tag {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: inherit;
   font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #888;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+
+.filter-tag:hover {
+  color: #333;
+  text-decoration: underline;
+}
+
+.filter-tag.is-active {
+  color: var(--ds-accent-deep);
   font-weight: 600;
-  color: var(--ds-text-muted);
-  letter-spacing: 0.06em;
 }
 
-:deep(.filter-tag) {
-  border-radius: 999px !important;
-  padding: 2px 12px;
-  font-size: 13px;
-  border: 1px solid var(--ds-border-strong) !important;
-  background: var(--ds-bg-elevated) !important;
+.tag-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
 }
 
-:deep(.filter-tag.ant-tag-checkable-checked) {
-  color: var(--ds-accent-deep) !important;
-  border-color: var(--ds-accent) !important;
-  background: var(--ds-accent-soft) !important;
+.tag-toggle:hover {
+  color: #333;
+  text-decoration: underline;
+}
+
+.tag-toggle__icon {
+  font-size: 10px;
+  transition: transform 0.2s ease-in-out;
+}
+
+.tag-toggle__icon.is-flipped {
+  transform: rotate(180deg);
 }
 
 .home-list-stage {
   min-height: 120px;
+  scroll-margin-top: calc(var(--ds-header-height) + 16px);
 }
 
+/* 翻页：底部留出 80px 躲避悬浮按钮，右侧再留一段安全距离 */
 .pagination-wrap {
   display: flex;
   justify-content: flex-end;
   margin-top: 28px;
+  margin-bottom: 80px;
   padding-top: 8px;
+  padding-right: clamp(0px, 5vw, 88px);
 }
 
 :deep(.pagination-wrap .ant-pagination) {
   flex-wrap: wrap;
   row-gap: 8px;
+  align-items: center;
+}
+
+/* 极简翻页：去掉方框，只留数字；当前页加粗并反色 */
+:deep(.pagination-wrap .ant-pagination-item),
+:deep(.pagination-wrap .ant-pagination-prev),
+:deep(.pagination-wrap .ant-pagination-next),
+:deep(.pagination-wrap .ant-pagination-jump-prev),
+:deep(.pagination-wrap .ant-pagination-jump-next) {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none;
+  border-radius: 6px;
+  transition:
+    background-color 0.18s ease-in-out,
+    color 0.18s ease-in-out;
+}
+
+:deep(.pagination-wrap .ant-pagination-item) {
+  min-width: 30px;
+  height: 30px;
+  line-height: 30px;
+}
+
+:deep(.pagination-wrap .ant-pagination-item a) {
+  color: #8c8880;
+  font-weight: 500;
+}
+
+:deep(.pagination-wrap .ant-pagination-item:hover) {
+  background: rgba(23, 19, 15, 0.05) !important;
+}
+
+:deep(.pagination-wrap .ant-pagination-item:hover a) {
+  color: var(--ds-ink, #17130f);
+}
+
+:deep(.pagination-wrap .ant-pagination-item-active) {
+  background: transparent !important;
+}
+
+:deep(.pagination-wrap .ant-pagination-item-active a) {
+  color: var(--ds-ink, #17130f) !important;
+  font-weight: 700;
+}
+
+:deep(.pagination-wrap .ant-pagination-prev .ant-pagination-item-link),
+:deep(.pagination-wrap .ant-pagination-next .ant-pagination-item-link) {
+  border: none;
+  background: transparent;
+  color: #8c8880;
+}
+
+:deep(.pagination-wrap .ant-pagination-prev:hover .ant-pagination-item-link),
+:deep(.pagination-wrap .ant-pagination-next:hover .ant-pagination-item-link) {
+  background: rgba(23, 19, 15, 0.05);
+  color: var(--ds-ink, #17130f);
+}
+
+:deep(.pagination-wrap .ant-pagination-disabled .ant-pagination-item-link) {
+  color: #c9c4bc;
 }
 </style>
