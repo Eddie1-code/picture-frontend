@@ -43,7 +43,7 @@
           <a-select
             v-model:value="record.spaceRole"
             :options="SPACE_ROLE_OPTIONS"
-            @change="(value) => editSpaceRole(value, record)"
+            @change="(value: string) => editSpaceRole(value, record)"
           />
         </template>
         <template v-else-if="column.dataIndex === 'createTime'">
@@ -78,6 +78,7 @@ import { SPACE_ROLE_OPTIONS } from '../../constants/space.ts'
 import { BarChartOutlined, DeleteOutlined } from '@ant-design/icons-vue'
 import { useRouter } from 'vue-router'
 import { useSafeNavigate } from '@/utils/safeNavigate.ts'
+import { asApiId, type EntityId } from '@/utils/id.ts'
 import {
   addSpaceUserUsingPost,
   deleteSpaceUserUsingPost,
@@ -124,7 +125,7 @@ const fetchData = async () => {
     return
   }
   const res = await listSpaceUserUsingPost({
-    spaceId,
+    spaceId: asApiId(spaceId),
   })
   if (res.data.data) {
     dataList.value = res.data.data ?? []
@@ -147,7 +148,7 @@ const handleSubmit = async () => {
     return
   }
   const res = await addSpaceUserUsingPost({
-    spaceId,
+    spaceId: asApiId(spaceId),
     ...formData,
   })
   if (res.data.code === 0) {
@@ -160,11 +161,11 @@ const handleSubmit = async () => {
 }
 
 // 删除空间成员
-const doDelete = async (id: string) => {
+const doDelete = async (id: EntityId) => {
   if (!id) {
     return
   }
-  const res = await deleteSpaceUserUsingPost({ id })
+  const res = await deleteSpaceUserUsingPost({ id: asApiId(id) })
   if (res.data.code === 0) {
     message.success('删除成功')
     // 刷新数据
@@ -175,9 +176,9 @@ const doDelete = async (id: string) => {
 }
 
 // 编辑空间成员角色
-const editSpaceRole = async (value, record) => {
+const editSpaceRole = async (value: string, record: API.SpaceUserVO) => {
   const res = await editSpaceUserUsingPost({
-    id: record.id,
+    id: asApiId(record.id),
     spaceRole: value,
   })
   if (res.data.code === 0) {

@@ -6,7 +6,11 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // vue-cropper 的 typings 会把包内 TS 源码拉进编译程序并引发 TS7016，
+      // 这里指向本地类型桩以阻断该链路。仅影响类型解析，运行时由 Vite 的
+      // resolve.alias + node 解析负责，详见 src/types/vue-cropper.d.ts
+      "vue-cropper": ["./src/types/vue-cropper.d.ts"]
     }
   }
 }

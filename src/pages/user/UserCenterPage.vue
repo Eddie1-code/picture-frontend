@@ -177,6 +177,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
+import { asApiId } from '@/utils/id.ts'
 import { PlusOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons-vue'
 import AvatarCropperModal from '@/components/AvatarCropperModal.vue'
 import { getLoginUserUsingGet, updateMyProfileUsingPost, sendEmailCodeUsingPost, bindEmailUsingPost } from '@/api/userController'
@@ -298,7 +299,12 @@ onMounted(async () => {
 
 const doUpdate = async () => {
   try {
-    const updateData = { ...form.value }
+    const updateData: API.UserUpdateRequest = {
+      ...form.value,
+      // form.id 是字符串（后端 Long 序列化为字符串），接口类型声明为 number，
+      // 这里只做类型桥接，不做数值转换，避免雪花 ID 精度丢失
+      id: asApiId(form.value.id),
+    }
     if (pendingAvatarUrl.value) {
       updateData.userAvatar = pendingAvatarUrl.value
     }

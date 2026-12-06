@@ -188,8 +188,11 @@ const rangePresets = ref([
   { label: '过去 90 天', value: [dayjs().add(-90, 'd'), dayjs()] },
 ])
 
-const categoryOptions = ref<string[]>([])
-const tagOptions = ref<string[]>([])
+/** a-select / a-auto-complete 的选项格式 */
+type SelectOption = { value: string; label: string }
+
+const categoryOptions = ref<SelectOption[]>([])
+const tagOptions = ref<SelectOption[]>([])
 
 // 获取标签和分类选项
 const getTagCategoryOptions = async () => {
@@ -216,7 +219,8 @@ const getTagCategoryOptions = async () => {
 // 清理
 const doClear = () => {
   // 取消所有对象的值
-  Object.keys(searchParams).forEach((key) => {
+  // searchParams 是固定形状的 DTO，没有索引签名，遍历清空时需要断言 key 的类型
+  ;(Object.keys(searchParams) as (keyof API.PictureQueryRequest)[]).forEach((key) => {
     searchParams[key] = undefined
   })
   dateRange.value = []

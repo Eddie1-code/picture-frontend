@@ -14,6 +14,7 @@
 
 <script setup lang="ts">
 import { getSpaceUserAnalyzeUsingPost } from '@/api/spaceAnalyzeController.ts'
+import { asApiId } from '@/utils/id.ts'
 import { computed, ref, watchEffect } from 'vue'
 import { message } from 'ant-design-vue'
 import VChart from 'vue-echarts'
@@ -54,7 +55,7 @@ const fetchData = async () => {
   const res = await getSpaceUserAnalyzeUsingPost({
     queryAll: props.queryAll,
     queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
+    spaceId: asApiId(props.spaceId),
     timeDimension: timeDimension.value,
     userId: userId.value,
   })

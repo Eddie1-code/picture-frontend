@@ -22,7 +22,8 @@ import { uploadPictureByUrlUsingPost } from '@/api/pictureController.ts'
 
 interface Props {
   picture?: API.PictureVO
-  spaceId: number
+  /** 上传到公共图库时没有 spaceId，故为可选（与 ImageCropper / ImageOutPainting 一致） */
+  spaceId?: number
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 

@@ -391,8 +391,10 @@ async function openConversationWith(targetRaw: string | number) {
         targetUser: r.data.data,
         chatType: 0,
         unreadCount: 0,
-        lastMessageTime: new Date().toISOString() as unknown as string,
-        lastMessagePreview: '',
+        // VO 里的字段名是 lastMessage（不是 lastMessagePreview），
+        // 之前写错字段名会导致这条虚拟会话的预览文案渲染不出来
+        lastMessageTime: new Date().toISOString(),
+        lastMessage: '',
       }
       const exists = conversations.value.some(
         (c) => String(c.targetUser?.id ?? '') === target,

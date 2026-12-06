@@ -168,6 +168,7 @@ import { EditOutlined, FullscreenOutlined } from '@ant-design/icons-vue'
 import ImageOutPainting from '@/components/ImageOutPainting.vue'
 import { getSpaceVoByIdUsingGet } from '@/api/spaceController.ts'
 import { useSafeNavigate } from '@/utils/safeNavigate.ts'
+import { queryToApiId } from '@/utils/id.ts'
 
 const route = useRoute()
 const router = useRouter()
@@ -177,7 +178,10 @@ const picture = ref<API.PictureVO>()
 const pictureForm = reactive<API.PictureEditRequest>({})
 const uploadType = ref<'file' | 'url'>('file') // 上传方式，默认为文件上传
 
-const spaceId = computed(() => route.query?.spaceId)
+// route.query 的值是 LocationQueryValue（string | null | 数组），
+// 而接口类型与子组件 props 都声明为 number（后端 Long 实际序列化成字符串），
+// 这里统一用 queryToApiId 做桥接：取值归一 + 类型对齐，不做数值转换。
+const spaceId = computed(() => queryToApiId(route.query?.spaceId))
 
 const onSuccess = (newPicture: API.PictureVO) => {
   // Handle the success of picture upload
@@ -255,7 +259,7 @@ onMounted(() => {
 // 获取老数据
 const getOldPicture = async () => {
   // 获取到 id
-  const id = route.query?.id
+  const id = queryToApiId(route.query?.id)
   if (id) {
     const res = await getPictureVoByIdUsingGet({
       id: id,

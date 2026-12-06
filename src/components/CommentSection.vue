@@ -92,6 +92,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { message, Modal } from 'ant-design-vue'
+import { asApiId } from '@/utils/id.ts'
 import { SmileOutlined } from '@ant-design/icons-vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -201,7 +202,7 @@ async function fetchList() {
   loading.value = true
   try {
     const res = await listTopCommentsUsingPost({
-      targetId: props.targetId,
+      targetId: asApiId(props.targetId),
       targetType: props.targetType,
       current: current.value,
       pageSize,
@@ -253,7 +254,7 @@ async function submitComment() {
   submitting.value = true
   try {
     const body: API.CommentAddRequest = {
-      targetId: props.targetId,
+      targetId: asApiId(props.targetId),
       targetType: props.targetType,
       content: text,
       parentCommentId: replyCtx.value?.parentCommentId ?? 0,

@@ -31,3 +31,6 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# 本地开发用 mock 图片资源（由 picture-backend/sql/dev-seed/generate_seed.py 生成，约 12MB，不入库）
+public/mock/

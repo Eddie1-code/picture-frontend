@@ -94,6 +94,7 @@ import {
   updateSpaceUsingPost,
 } from '@/api/spaceController.ts'
 import { useRoute, useRouter } from 'vue-router'
+import { queryToApiId } from '@/utils/id.ts'
 import { SPACE_LEVEL_OPTIONS, SPACE_TYPE_ENUM, SPACE_TYPE_MAP } from '@/constants/space.ts'
 import { formatSize } from '../utils'
 
@@ -186,7 +187,7 @@ const oldSpace = ref<API.SpaceVO>()
 // 获取老数据
 const getOldSpace = async () => {
   // 获取到 id
-  const id = route.query?.id
+  const id = queryToApiId(route.query?.id)
   if (id) {
     const res = await getSpaceVoByIdUsingGet({
       id,

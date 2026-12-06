@@ -39,7 +39,7 @@
               </div>
               <div v-if="showAuthorActions" class="picture-detail-author-actions">
                 <FollowButton
-                  :target-user-id="picture.userId as string"
+                  :target-user-id="toIdString(picture.userId)"
                   v-model="authorFollowed"
                   :is-mutual="authorMutual"
                   size="small"
@@ -172,6 +172,7 @@ import {
 } from '@ant-design/icons-vue'
 import { useRouter } from 'vue-router'
 import { downloadImage, formatSize, toHexColor } from '@/utils'
+import { asApiId, toIdString } from '@/utils/id.ts'
 import ShareModal from '@/components/ShareModal.vue'
 import PictureActionBar from '@/components/PictureActionBar.vue'
 import CommentSection from '@/components/CommentSection.vue'
@@ -240,8 +241,7 @@ function onAuthorFollowChange(_v: boolean) {
 const fetchPictureDetail = async () => {
   try {
     const res = await getPictureVoByIdUsingGet({
-      id: props.id,
-      //id: typeof props.id === 'string' ? Number(props.id) : props.id,
+      id: asApiId(props.id),
     })
     if (res.data.code === 0 && res.data.data) {
       picture.value = res.data.data

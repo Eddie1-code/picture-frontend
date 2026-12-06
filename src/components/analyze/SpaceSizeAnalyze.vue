@@ -8,6 +8,7 @@
 
 <script setup lang="ts">
 import { getSpaceSizeAnalyzeUsingPost } from '@/api/spaceAnalyzeController.ts'
+import { asApiId } from '@/utils/id.ts'
 import { computed, ref, watchEffect } from 'vue'
 import { message } from 'ant-design-vue'
 import VChart from "vue-echarts";
@@ -37,7 +38,7 @@ const fetchData = async () => {
   const res = await getSpaceSizeAnalyzeUsingPost({
     queryAll: props.queryAll,
     queryPublic: props.queryPublic,
-    spaceId: props.spaceId,
+    spaceId: asApiId(props.spaceId),
   })
   if (res.data.code === 0) {
     dataList.value = res.data.data ?? []
