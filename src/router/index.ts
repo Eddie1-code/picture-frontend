@@ -22,12 +22,13 @@ import SpaceDetailPage from '@/pages/SpaceDetailPage.vue'
 import SearchPicturePage from '@/pages/SearchPicturePage.vue'
 import SpaceAnalyzePage from '@/pages/SpaceAnalyzePage.vue'
 import SpaceUserManagePage from '@/pages/admin/SpaceUserManagePage.vue'
-import UserExchangeVipPage from '@/pages/UserExchangeVipPage.vue'
 import ChatPage from '@/pages/ChatPage.vue'
 import AboutUsPage from '@/pages/AboutUsPage.vue'
 import ForumPage from '@/pages/ForumPage.vue'
 import PostDetailPage from '@/pages/PostDetailPage.vue'
 import PostAddPage from '@/pages/PostAddPage.vue'
+import VipPlansPage from '@/pages/vip/VipPlansPage.vue'
+import VipPayResultPage from '@/pages/vip/VipPayResultPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -131,9 +132,14 @@ const router = createRouter({
       component: SearchPicturePage,
     },
     {
-      path: '/user_exchange_vip',
-      name: '用户兑换会员',
-      component: UserExchangeVipPage,
+      path: '/vip',
+      name: '会员',
+      component: VipPlansPage,
+    },
+    {
+      path: '/vip/pay/result',
+      name: '支付结果',
+      component: VipPayResultPage,
     },
     {
       path: '/add_picture/batch',
@@ -177,14 +183,6 @@ const router = createRouter({
       name: '动态详情',
       component: PostDetailPage,
       props: true,
-    },
-    {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
     },
     {
       path: '/:pathMatch(.*)*',

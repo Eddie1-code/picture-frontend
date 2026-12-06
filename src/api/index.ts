@@ -16,6 +16,7 @@ import * as spaceAnalyzeController from './spaceAnalyzeController'
 import * as spaceUserController from './spaceUserController'
 import * as userController from './userController'
 import * as userFollowController from './userFollowController'
+import * as vipController from './vipController'
 export default {
   chatController,
   commentsController,
@@ -31,4 +32,5 @@ export default {
   spaceUserController,
   userController,
   userFollowController,
+  vipController,
 }

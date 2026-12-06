@@ -212,7 +212,7 @@ a:hover {
   border-radius: var(--ds-radius-lg);
 }
 
-/* —— 路由页统一留白与最大宽度（对齐「兑换会员 / 创建图片」） —— */
+/* —— 路由页统一留白与最大宽度（对齐「创建图片」） —— */
 .ds-page {
   max-width: var(--ds-content-max);
   margin: 0 auto;

@@ -44,7 +44,7 @@
             <button type="button" class="user-trigger-inline">
               <a-avatar class="user-avatar" :size="28" :src="loginUserStore.loginUser.userAvatar" />
               <span class="user-name">{{ loginUserStore.loginUser.userName ?? '无名' }}</span>
-              <template v-if="loginUserStore.loginUser.userRole == 'vip'">
+              <template v-if="isLoginUserVip">
                 <VipBadge class="vip-badge" :size="18" />
               </template>
               <template v-else-if="loginUserStore.loginUser.userRole == 'admin'">
@@ -60,7 +60,7 @@
                     <div class="dropdown-name-row">
                       <span class="dropdown-name">{{ loginUserStore.loginUser.userName ?? '无名' }}</span>
                       <VipBadge
-                        v-if="loginUserStore.loginUser.userRole == 'vip'"
+                        v-if="isLoginUserVip"
                         class="dropdown-vip"
                         :size="16"
                       />
@@ -132,8 +132,12 @@ import ChatEntry from '@/components/ChatEntry.vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import VipBadge from '@/components/VipBadge.vue'
 import AdminBadge from '@/components/AdminBadge.vue'
+import { isVipActive } from '@/utils/vip.ts'
 
 const loginUserStore = useLoginUserStore()
+
+// 有效会员（vip 且未过期）才显示 VIP 徽章；管理员徽章仍按角色判断
+const isLoginUserVip = computed(() => isVipActive(loginUserStore.loginUser))
 
 const router = useRouter()
 
@@ -148,11 +152,6 @@ const originItems = [
     key: '/forum',
     label: '社区',
     title: '社区',
-  },
-  {
-    key: '/user_exchange_vip',
-    label: '兑换会员',
-    title: '兑换会员',
   },
   {
     key: '/add_picture',
@@ -173,6 +172,11 @@ const originItems = [
     key: '/admin/spaceManage',
     label: '空间管理',
     title: '空间管理',
+  },
+  {
+    key: '/vip',
+    label: '会员',
+    title: '会员',
   },
   {
     key: '/about_us',
@@ -285,7 +289,7 @@ const filterMenus = (menus = [] as MenuProps['items']) => {
   return menus?.filter((menu) => {
     const key = menu?.key as string | undefined
     if (!loginUserStore.loginUser?.id) {
-      return key === '/' || key === '/about_us' || key === '/forum'
+      return key === '/' || key === '/about_us' || key === '/forum' || key === '/vip'
     }
     if (key?.startsWith('/admin')) {
       const loginUser = loginUserStore.loginUser
