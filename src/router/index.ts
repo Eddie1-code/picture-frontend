@@ -27,6 +27,8 @@ import AboutUsPage from '@/pages/AboutUsPage.vue'
 import ForumPage from '@/pages/ForumPage.vue'
 import PostDetailPage from '@/pages/PostDetailPage.vue'
 import PostAddPage from '@/pages/PostAddPage.vue'
+import VipPlansPage from '@/pages/vip/VipPlansPage.vue'
+import VipPayResultPage from '@/pages/vip/VipPayResultPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -128,6 +130,16 @@ const router = createRouter({
       path: '/search_picture',
       name: '图片搜索',
       component: SearchPicturePage,
+    },
+    {
+      path: '/vip',
+      name: '会员',
+      component: VipPlansPage,
+    },
+    {
+      path: '/vip/pay/result',
+      name: '支付结果',
+      component: VipPayResultPage,
     },
     {
       path: '/add_picture/batch',

@@ -269,6 +269,24 @@ declare namespace API {
     message?: string
   }
 
+  type BaseResponseVipPlanListVO_ = {
+    code?: number
+    data?: VipPlanListVO
+    message?: string
+  }
+
+  type BaseResponseVipOrderCreateResult_ = {
+    code?: number
+    data?: VipOrderCreateResult
+    message?: string
+  }
+
+  type BaseResponseVipOrderStatusVO_ = {
+    code?: number
+    data?: VipOrderStatusVO
+    message?: string
+  }
+
   type ChatConversationVO = {
     chatType?: number
     id?: number
@@ -1245,5 +1263,42 @@ declare namespace API {
     userRole?: string
     vipExpireTime?: string
     vipNumber?: string
+  }
+
+  type VipPlanListVO = {
+    payEnabled?: boolean
+    plans?: VipPlanVO[]
+    sandbox?: boolean
+  }
+
+  type VipPlanVO = {
+    benefits?: string[]
+    durationDays?: number
+    id?: string
+    name?: string
+    /** 价格，单位元，固定两位小数 */
+    price?: string
+  }
+
+  type VipOrderCreateRequest = {
+    payScene?: number
+    planId?: string
+  }
+
+  type VipOrderCreateResult = {
+    /** 已存在已支付的旧单时为 true，前端直接进结果页 */
+    alreadyPaid?: boolean
+    outTradeNo?: string
+    /** 支付宝收银台 HTML 表单；alreadyPaid=true 时为空 */
+    payForm?: string
+  }
+
+  type VipOrderStatusVO = {
+    planName?: string
+    /** 0 待支付，1 已支付，2 已关闭 */
+    status?: number
+    statusText?: string
+    totalYuan?: string
+    vipExpireTime?: string
   }
 }

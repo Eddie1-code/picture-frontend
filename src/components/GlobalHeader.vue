@@ -174,6 +174,11 @@ const originItems = [
     title: '空间管理',
   },
   {
+    key: '/vip',
+    label: '会员',
+    title: '会员',
+  },
+  {
     key: '/about_us',
     label: '关于我们',
     title: '关于我们',
@@ -284,7 +289,7 @@ const filterMenus = (menus = [] as MenuProps['items']) => {
   return menus?.filter((menu) => {
     const key = menu?.key as string | undefined
     if (!loginUserStore.loginUser?.id) {
-      return key === '/' || key === '/about_us' || key === '/forum'
+      return key === '/' || key === '/about_us' || key === '/forum' || key === '/vip'
     }
     if (key?.startsWith('/admin')) {
       const loginUser = loginUserStore.loginUser

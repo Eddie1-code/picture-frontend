@@ -38,12 +38,13 @@
 
 <script lang="ts" setup>
 import { reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { userLoginUsingPost } from '@/api/userController.ts'
 import { message } from 'ant-design-vue'
 
 const router = useRouter()
+const route = useRoute()
 const loginUserStore = useLoginUserStore()
 
 const formState = reactive<API.UserLoginRequest>({
@@ -51,15 +52,31 @@ const formState = reactive<API.UserLoginRequest>({
   userPassword: '',
 })
 
+/**
+ * 登录后回到 redirect 指定的站内页面（如 /vip）。
+ * 只接受同源地址，避免开放重定向。
+ */
+function resolveRedirect(raw: unknown): string {
+  const value = typeof raw === 'string' ? raw : ''
+  if (!value) return '/'
+  if (value.startsWith('/') && !value.startsWith('//')) return value
+  try {
+    const url = new URL(value)
+    if (url.origin === window.location.origin) {
+      return url.pathname + url.search + url.hash
+    }
+  } catch {
+    /* 非法地址按首页处理 */
+  }
+  return '/'
+}
+
 const handleSubmit = async () => {
   const res = await userLoginUsingPost(formState)
   if (res.data.code == 0 && res.data.data) {
     await loginUserStore.fetchLoginUser()
     message.success('登录成功')
-    router.push({
-      path: '/',
-      replace: true,
-    })
+    router.replace(resolveRedirect(route.query.redirect))
   } else {
     message.error('登录失败，' + res.data.message)
   }

@@ -7,6 +7,9 @@
 /** 会员角色值，与后端 UserRoleEnum.VIP 一致 */
 const VIP_ROLE = 'vip'
 
+/** 当前标签页待处理订单号（收银台在当前标签页打开，回跳后仍需保持登录） */
+export const VIP_ORDER_STORAGE_KEY = 'vip_pending_out_trade_no'
+
 /** 判断有效会员只需要这两个字段，LoginUserVO、UserVO 都满足 */
 export interface VipStatusLike {
   userRole?: string
