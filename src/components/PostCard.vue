@@ -1,5 +1,5 @@
 <template>
-  <article class="post-card ds-glass-card" :data-post-id="post.id">
+  <article class="post-card ds-texture-panel" :data-post-id="post.id">
     <header class="pc-head">
       <div class="pc-author" @click="goAuthor">
         <a-avatar :size="40" :src="post.user?.userAvatar" />
@@ -115,7 +115,6 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-cn'
 import { message, Modal } from 'ant-design-vue'
-import { asApiId } from '@/utils/id.ts'
 import {
   LikeOutlined,
   LikeFilled,
@@ -130,6 +129,7 @@ import { deletePostUsingPost, type PostItem } from '@/api/post.ts'
 import { toggleLikeUsingPost } from '@/api/likeRecordController.ts'
 import { toggleFavoriteUsingPost } from '@/api/favoriteController.ts'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
+import { asApiId } from '@/utils/id.ts'
 
 dayjs.extend(relativeTime)
 dayjs.locale('zh-cn')
@@ -299,6 +299,8 @@ function onDelete() {
 <style scoped>
 .post-card {
   padding: 18px 22px 14px;
+  border-radius: var(--ds-radius-lg);
+  border: 1px solid var(--ds-glass-border);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -307,7 +309,7 @@ function onDelete() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
 }
 .pc-author {
   display: flex;
@@ -338,8 +340,7 @@ function onDelete() {
 .pc-head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 6px;
 }
 .pc-body {
   cursor: pointer;

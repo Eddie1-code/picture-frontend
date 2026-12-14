@@ -1,6 +1,6 @@
 <template>
   <div class="chat-page ds-page ds-page--wide">
-    <div class="chat-shell ds-glass-card">
+    <div class="chat-shell">
       <!-- 左：会话列表 -->
       <aside class="chat-side">
         <div class="side-head">
@@ -391,9 +391,9 @@ async function openConversationWith(targetRaw: string | number) {
         targetUser: r.data.data,
         chatType: 0,
         unreadCount: 0,
+        lastMessageTime: new Date().toISOString(),
         // VO 里的字段名是 lastMessage（不是 lastMessagePreview），
         // 之前写错字段名会导致这条虚拟会话的预览文案渲染不出来
-        lastMessageTime: new Date().toISOString(),
         lastMessage: '',
       }
       const exists = conversations.value.some(
@@ -438,7 +438,12 @@ watch(
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 0;
   min-height: 70vh;
+  border: 1px solid var(--ds-glass-border);
+  border-radius: var(--ds-radius-lg);
   overflow: hidden;
+  background: var(--ds-glass-bg);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
 }
 .chat-side {
   border-right: 1px solid var(--ds-border-subtle);
@@ -574,8 +579,8 @@ watch(
 .msg-bubble {
   max-width: 60%;
   padding: 8px 12px;
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-selected);
+  border-radius: 14px;
+  background: #fff;
   border: 1px solid var(--ds-border-subtle);
   word-break: break-word;
   line-height: 1.5;
@@ -590,15 +595,17 @@ watch(
 .msg-img {
   max-width: 240px;
   max-height: 300px;
-  border-radius: var(--ds-radius-sm);
+  border-radius: 8px;
   display: block;
 }
 .chat-foot {
   display: flex;
   gap: 8px;
   padding: 10px 12px;
-  border-top: 1px solid var(--ds-border-subtle);
-  background: var(--ds-surface-hover);
+  border-top: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg-strong);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   align-items: flex-end;
 }
 .chat-foot-actions {

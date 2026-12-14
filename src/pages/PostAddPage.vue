@@ -191,9 +191,11 @@ function goBack() {
 .post-add-card {
   padding: 24px 28px;
   border-radius: var(--ds-radius-lg);
-  border: 1px solid var(--ds-border-subtle);
-  background: var(--ds-bg-elevated);
-  box-shadow: var(--ds-shadow-md);
+  border: 1px solid var(--ds-glass-border);
+  background: var(--ds-glass-bg);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  backdrop-filter: blur(var(--ds-glass-blur));
+  box-shadow: var(--ds-shadow-soft);
 }
 .pa-images-grid {
   display: grid;
@@ -219,7 +221,7 @@ function goBack() {
   right: 4px;
   width: 24px;
   height: 24px;
-  border-radius: var(--ds-radius-md);
+  border-radius: 12px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
   border: none;

@@ -59,7 +59,7 @@ import { useSpaceUsageStore } from '@/stores/useSpaceUsageStore.ts'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { SPACE_LEVEL_MAP } from '@/constants/space.ts'
 
-const props = defineProps<{
+defineProps<{
   expanded: boolean
 }>()
 
@@ -143,24 +143,23 @@ watch(
 </script>
 
 <style scoped>
+/* 去掉粗边框：用浅灰底轻量承托，与米色页面保持同一体系 */
 .space-usage-card {
   cursor: pointer;
   user-select: none;
-  border: 1px solid var(--ds-border-subtle);
+  border: none;
   border-radius: var(--ds-radius-md);
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 236, 225, 0.72) 100%);
+  background: rgba(44, 40, 37, 0.045);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
-    border-color 0.18s ease,
     background 0.24s ease;
   padding: 12px 12px 10px;
 }
 
 .space-usage-card:hover {
   transform: translateY(-1px);
-  border-color: var(--ds-accent-soft);
-  box-shadow: var(--ds-shadow-md);
+  background: rgba(44, 40, 37, 0.065);
 }
 
 .space-usage-card.is-compact {
@@ -236,7 +235,7 @@ watch(
   align-items: baseline;
   justify-content: center;
   gap: 1px;
-  box-shadow: var(--ds-shadow-inset);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
 .suc-donut-num {
@@ -328,6 +327,6 @@ watch(
   height: 18px;
   border-radius: 50%;
   background: var(--ds-bg-elevated);
-  box-shadow: var(--ds-shadow-inset);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
 }
 </style>

@@ -17,8 +17,8 @@
         :title="pinned ? '取消固定，改为悬停展开' : '固定展开侧栏'"
         @click="togglePin"
       >
-        <PushpinOutlined v-if="pinned" />
-        <MenuOutlined v-else />
+        <PushpinFilled v-if="pinned" />
+        <MenuUnfoldOutlined v-else />
         <span v-show="expanded" class="sider-collapse-btn-text">
           {{ pinned ? '已固定' : '固定展开' }}
         </span>
@@ -52,10 +52,10 @@ import { computed, h, onMounted, onUnmounted, ref, watch, watchEffect } from 'vu
 import {
   FileTextOutlined,
   FolderOutlined,
-  MenuOutlined,
+  MenuUnfoldOutlined,
   PictureOutlined,
   PlusCircleOutlined,
-  PushpinOutlined,
+  PushpinFilled,
   ReadOutlined,
   StarOutlined,
   TeamOutlined,
@@ -116,9 +116,9 @@ const menuItems = computed(() => {
     label: '浏览',
     key: 'g-browse',
     children: [
-      { key: '/', label: '公共图库', icon: () => h(PictureOutlined) },
-      { key: '/forum', label: '论坛广场', icon: () => h(ReadOutlined) },
-      { key: '/my_space', label: '我的空间', icon: () => h(UserOutlined) },
+      { key: '/', label: '公共图库', title: '图库', icon: () => h(PictureOutlined) },
+      { key: '/forum', label: '论坛广场', title: '社区', icon: () => h(ReadOutlined) },
+      { key: '/my_space', label: '我的空间', title: '我的空间', icon: () => h(UserOutlined) },
     ],
   }
 
@@ -130,33 +130,44 @@ const menuItems = computed(() => {
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=posts`,
         label: '我的帖子',
+        title: '我的帖子',
         icon: () => h(FileTextOutlined),
       },
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=favorites`,
         label: '我的收藏',
+        title: '我的收藏',
         icon: () => h(StarOutlined),
       },
       {
         key: `/user/profile/${MY_ID_TOKEN}?tab=following`,
         label: '我的关注',
+        title: '我的关注',
         icon: () => h(UsergroupAddOutlined),
       },
     ],
   }
 
-  const teamChildren: Array<{ key: string; label: string; icon: () => unknown }> = [
+  const teamChildren: Array<{
+    key: string
+    label: string
+    title?: string
+    icon: () => unknown
+  }> = [
     {
       key: '/add_space?type=' + SPACE_TYPE_ENUM.TEAM,
       label: '创建团队',
+      title: '创建团队',
       icon: () => h(PlusCircleOutlined),
     },
   ]
   teamSpaceList.value.forEach((spaceUser) => {
     const space = spaceUser.space
+    const teamName = space?.spaceName ?? '未命名团队'
     teamChildren.push({
       key: '/space/' + spaceUser.spaceId,
-      label: space?.spaceName ?? '未命名团队',
+      label: teamName,
+      title: teamName,
       icon: () => h(FolderOutlined),
     })
   })
@@ -241,68 +252,61 @@ onMounted(() => {
 <style scoped>
 .gs-placeholder {
   position: relative;
-  width: 56px;
+  width: 64px;
   flex-shrink: 0;
   align-self: stretch;
   min-height: 100%;
   overflow: visible;
 }
 
-/*
- * 折叠态 = 展开态同一块玻璃。关键：玻璃感必须自带，不能只靠 backdrop-filter——
- * blur 一片纯色还是纯色，管理后台这类平底页面上单靠模糊根本看不出玻璃。
- * 所以叠三层固定材质：glass-soft 半透底 + card-texture 斜向光泽 + 顶部内高光 + subtle 内描边，
- * 无论背后是图片还是纯色，面板自身都能读出「磨砂玻璃」。
- * 撑满视口高度是为了让图标组能在整屏里垂直居中，而不是全堆在上半屏。
- * backdrop-filter 常驻（而非展开才加）：blur 不能从 none 过渡，常驻才能跟着背景色一起淡入。
- * 描边用 inset 阴影而非 border：border 会占布局，折叠态 56px 宽被吃掉 2px 会挤到图标被裁。
- */
+/* 侧栏与全站同底色；展开为覆盖式，不挤压右侧瀑布流（宽度变化只作用于自身） */
 .gs-panel {
   position: sticky;
   top: calc(var(--ds-header-height) + 8px);
   left: 0;
-  width: 56px;
-  height: calc(100vh - var(--ds-header-height) - var(--ds-footer-height) - 16px);
-  background-color: var(--ds-surface-glass-soft);
-  background-image: var(--ds-card-texture);
-  box-shadow: var(--ds-shadow-highlight), var(--ds-shadow-inset-line);
-  padding: 14px 8px 16px;
+  width: 64px;
+  min-height: calc(100vh - var(--ds-header-height) - var(--ds-footer-height));
+  background: var(--ds-bg-page);
+  border-right: 1px solid var(--ds-border-subtle);
+  padding: 14px 6px 16px;
   overflow: hidden;
   z-index: 30;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition:
     width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.24s ease,
-    box-shadow 0.24s ease;
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
   display: flex;
   flex-direction: column;
 }
 
-/*
- * 展开态在折叠态的玻璃基座上只多一层定向投影，浮出内容之上；
- * 玻璃面/斜向光泽/内高光/描边全部复用基座（两态同一块玻璃），只有宽度变化过渡。
- */
 .gs-panel.is-expanded {
   width: 240px;
-  box-shadow: var(--ds-shadow-edge), var(--ds-shadow-highlight), var(--ds-shadow-inset-line);
+  padding: 14px 8px 16px;
+  box-shadow: 8px 0 28px rgba(45, 33, 20, 0.1);
+  border-right-color: transparent;
 }
 
-/* 折叠态把它也收进图标语言：无底色无描边，悬停/固定时才浮出控件外观 */
+.gs-panel.is-pinned.is-expanded {
+  box-shadow: none;
+  border-right-color: var(--ds-border-subtle);
+}
+
+/* 固定按钮融入侧栏头部：无边框、图标 + 小字，不再像漂浮的输入框 */
 .sider-collapse-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 10px;
+  gap: 6px;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 8px;
   padding: 0;
-  border: 1px solid transparent;
+  border: none;
   border-radius: var(--ds-radius-sm);
   background: transparent;
-  color: var(--ds-text-secondary);
+  color: var(--ds-text-muted);
+  font-size: 14px;
   cursor: pointer;
   overflow: hidden;
   white-space: nowrap;
@@ -310,62 +314,39 @@ onMounted(() => {
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease,
     width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    margin 0.24s cubic-bezier(0.4, 0, 0.2, 1),
-    justify-content 0.24s ease;
+    margin 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 展开态只改排版，不重新加回底色/描边，悬停态才能继续生效 */
 .gs-panel.is-expanded .sider-collapse-btn {
   width: calc(100% - 8px);
-  margin: 0 4px 10px;
-  padding: 0 12px;
+  height: 30px;
+  margin: 0 4px 8px;
+  padding: 0 8px;
   justify-content: flex-start;
 }
 
-/* 悬浮只加深图标、垫一层几乎看不见的薄层，不出现白方块 */
 .sider-collapse-btn:hover {
-  color: var(--ds-text-primary);
-  background: var(--ds-surface-hover);
+  color: var(--ds-text-secondary);
+  background: rgba(44, 40, 37, 0.05);
 }
 
 .sider-collapse-btn-text {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  color: inherit;
 }
 
 .gs-panel.is-pinned .sider-collapse-btn {
-  color: var(--ds-text-primary);
-  background: var(--ds-surface-selected);
+  color: var(--ds-accent-deep);
+  background: var(--ds-accent-soft);
 }
 
-/*
- * 菜单区吃掉中间全部剩余高度。
- * 用 margin-block: auto 而非 justify-content: center 做垂直居中：内容放得下时居中，
- * 放不下（团队空间多、窗口小）时退回顶部对齐并可滚动，center 会把顶部挤到滚不到的地方。
- */
+/* 菜单区自然排布，底部信息卡随内容流动 */
 .gs-menu-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.gs-menu-scroll::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.gs-menu-scroll :deep(.side-menu) {
   flex: 0 0 auto;
-  margin-block: auto;
+  overflow: visible;
 }
 
 /* 底部固定区：用量卡 + 品牌水印 */
@@ -373,7 +354,7 @@ onMounted(() => {
   flex-shrink: 0;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid var(--ds-border-hairline);
+  border-top: 1px dashed var(--ds-border-subtle);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -432,6 +413,7 @@ onMounted(() => {
 }
 
 :deep(.side-menu .ant-menu-item) {
+  position: relative;
   margin-inline: 4px;
   width: calc(100% - 8px);
   border-radius: var(--ds-radius-sm);
@@ -441,25 +423,52 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition:
+    color 0.2s ease-in-out,
+    background-color 0.2s ease-in-out;
 }
 
-/* 选中态收成一块微弱的中性底，不再是大色块 */
+/* 选中态：主题色图标 + 左侧 3px 高亮竖线，无灰底方块 */
+:deep(.side-menu .ant-menu-item::before) {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ds-accent);
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.3);
+  transform-origin: center;
+  transition:
+    opacity 0.2s ease-in-out,
+    transform 0.2s var(--ds-ease-spring);
+  pointer-events: none;
+}
+
 :deep(.side-menu .ant-menu-item-selected) {
-  background-color: var(--ds-surface-selected);
+  background: transparent !important;
+  color: var(--ds-accent-deep) !important;
   font-weight: 600;
+}
+
+:deep(.side-menu .ant-menu-item-selected::before) {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+:deep(.side-menu .ant-menu-item-selected .anticon) {
+  color: var(--ds-accent-deep) !important;
+}
+
+:deep(.side-menu .ant-menu-item:not(.ant-menu-item-selected):hover) {
+  color: var(--ds-text-primary);
 }
 
 :deep(.side-menu .ant-menu-item .anticon) {
   font-size: 16px;
-  transition:
-    transform 0.2s ease,
-    color 0.2s ease;
-}
-
-/* 悬浮：轻微放大 + 颜色加深（静止态图标已近黑，加深只能靠转向青铜色才看得出来） */
-:deep(.side-menu .ant-menu-item:hover .anticon) {
-  transform: scale(1.1);
-  color: var(--ds-accent-deep);
+  transition: color 0.2s ease-in-out;
 }
 
 :deep(.side-menu .ant-menu-item-group-title) {
@@ -491,10 +500,9 @@ onMounted(() => {
   max-width: 40px !important;
   height: 40px !important;
   line-height: 40px !important;
-  /* 上下各 12px → 图标之间净空 24px，给每个图标留呼吸 */
-  margin: 12px auto !important;
+  margin: 4px auto !important;
   padding: 0 !important;
-  border-radius: var(--ds-radius-sm) !important;
+  border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -505,6 +513,11 @@ onMounted(() => {
   margin: 0 !important;
   line-height: 1 !important;
   font-size: 17px !important;
+}
+
+/* 折叠态：竖线贴近侧栏边缘，作为「当前位置」的轻指示 */
+:deep(.side-menu.ant-menu-inline-collapsed .ant-menu-item-selected::before) {
+  left: -6px;
 }
 
 :deep(.side-menu.ant-menu-inline-collapsed .ant-menu-title-content) {
@@ -526,6 +539,6 @@ onMounted(() => {
   width: 24px;
   height: 1px;
   background: var(--ds-border-subtle);
-  margin: 11px auto;
+  margin: 6px auto;
 }
 </style>

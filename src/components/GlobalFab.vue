@@ -1,9 +1,8 @@
 <template>
   <div v-if="visible" class="global-fab" :class="{ 'is-open': open, 'is-guest': !loggedIn }">
-    <transition-group name="fab-item" tag="div" class="fab-items">
+    <transition-group v-if="open" name="fab-item" tag="div" class="fab-items">
       <button
         v-for="item in visibleItems"
-        v-if="open"
         :key="item.key"
         type="button"
         class="fab-item"
@@ -40,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { type VNode, computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   PlusOutlined,
@@ -54,7 +53,7 @@ import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 interface FabItem {
   key: string
   label: string
-  icon: any
+  icon: VNode
   to?: string
 }
 
@@ -134,9 +133,8 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(() => {
   document.addEventListener('click', onClickOutside)
   document.addEventListener('keydown', onKeydown)
-  window.addEventListener('scroll', handleScroll, { passive: true })
-  // 进入页面时可能已带着滚动位置（如前进/后退），先同步一次
   handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 onBeforeUnmount(() => {
   document.removeEventListener('click', onClickOutside)
@@ -147,113 +145,91 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .global-fab {
-  /* 主按钮尺寸：+ 与「回到顶部」共用，保证两者严格一致 */
-  --fab-size: 48px;
-  --fab-gap: 12px;
   position: fixed;
   right: clamp(16px, 3vw, 32px);
-  bottom: calc(var(--ds-footer-height, 48px) + 24px);
+  /* 略微上提，避免压住翻页等底部交互元素 */
+  bottom: calc(var(--ds-footer-height, 48px) + 32px);
   z-index: 80;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--fab-gap);
+  gap: 12px;
 }
 .fab-items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   pointer-events: auto;
 }
-/* 米白面而非纯白：和页面米色背景同色系，浮在照片上也不刺眼 */
 .fab-item {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px 9px 14px;
+  padding: 8px 14px 8px 12px;
   border-radius: 999px;
-  background: var(--ds-surface-panel);
+  background: var(--ds-glass-bg-strong);
   color: var(--ds-text-primary);
-  border: 1px solid var(--ds-border-hairline);
-  box-shadow: var(--ds-shadow-float);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   transform-origin: right bottom;
-  transition:
-    transform 0.2s ease-out,
-    box-shadow 0.2s ease-out,
-    background-color 0.2s ease-out,
-    color 0.2s ease-out;
+  transition: transform 0.18s ease, background 0.18s ease;
 }
 .fab-item:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--ds-shadow-md);
-  background-color: var(--ds-surface-selected);
-  color: var(--ds-accent-deep);
+  transform: translateX(-4px);
+  background: rgba(23, 19, 15, 0.05);
 }
 .fab-item-label {
   white-space: nowrap;
 }
 .fab-main {
-  width: var(--fab-size);
-  height: var(--fab-size);
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: var(--ds-surface-float);
-  color: var(--ds-text-primary);
-  border: 1px solid var(--ds-border-hairline);
+  background: rgba(23, 19, 15, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  box-shadow: var(--ds-shadow-float);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 18px;
+  box-shadow: 0 8px 24px rgba(23, 19, 15, 0.22);
+  font-size: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition:
-    transform 0.2s ease-out,
-    box-shadow 0.2s ease-out,
-    background-color 0.2s ease-out,
-    color 0.2s ease-out;
+    transform 0.2s ease-in-out,
+    box-shadow 0.2s ease-in-out,
+    background-color 0.2s ease-in-out;
 }
-/* 主操作：默认靠图标色差立住，hover 用全站一致的青铜语言收尾 */
 .fab-main:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--ds-shadow-md);
-  background-color: var(--ds-accent-soft);
-  color: var(--ds-accent-deep);
-}
-/* 先位移后旋转，否则 -2px 会落在旋转后的坐标系里斜着走 */
-.fab-main.is-rotate:hover {
-  transform: translateY(-2px) rotate(45deg);
+  background: rgba(23, 19, 15, 0.72);
+  box-shadow: 0 10px 28px rgba(23, 19, 15, 0.28);
 }
 .fab-main.is-rotate {
   transform: rotate(45deg);
 }
 
-/*
- * 回到顶部：绝对定位而非跟随 flex 流，隐藏时才不会把 + 顶上去、显隐时也不会顶动它。
- * 与 + 同材质（白玻璃 + 发丝描边 + 极浅投影），靠图标区分职能，不再用实色块分主次。
- */
 .fab-top {
   position: absolute;
   right: 0;
-  bottom: calc(var(--fab-size) + var(--fab-gap));
-  width: var(--fab-size);
-  height: var(--fab-size);
+  bottom: calc(52px + 12px);
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--ds-surface-float);
+  background: var(--ds-glass-bg-strong);
   /* 退到最浅一档：把「主操作」的重量整个让给 +，自己只当工具按钮 */
   color: var(--ds-text-muted);
-  border: 1px solid var(--ds-border-hairline);
+  border: 1px solid var(--ds-glass-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ds-glass-shadow);
   cursor: pointer;
-  box-shadow: var(--ds-shadow-float);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 18px;
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -263,7 +239,8 @@ onBeforeUnmount(() => {
   transition:
     opacity 0.25s ease,
     transform 0.2s ease-out,
-    box-shadow 0.2s ease-out;
+    box-shadow 0.2s ease-out,
+    background-color 0.2s ease-out;
 }
 .fab-top.is-shown {
   opacity: 1;
@@ -272,14 +249,15 @@ onBeforeUnmount(() => {
 }
 .fab-top.is-shown:hover {
   transform: translateY(-2px);
-  box-shadow: var(--ds-shadow-md);
+  background: var(--ds-glass-bg);
+  color: var(--ds-text-primary);
 }
 .fab-top:focus-visible {
   outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
 }
 
-/* 未登录时没有 + 按钮，容器高度为 0，按钮需贴住容器底边 */
+/* 未登录时没有 + 按钮，容器只剩这一颗，贴住容器底边 */
 .global-fab.is-guest .fab-top {
   bottom: 0;
 }
@@ -302,7 +280,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 768px) {
   .global-fab {
-    bottom: calc(var(--ds-footer-height, 48px) + 16px);
+    bottom: calc(var(--ds-footer-height, 48px) + 24px);
   }
   .fab-item-label {
     display: none;

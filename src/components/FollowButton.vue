@@ -1,6 +1,6 @@
 <template>
   <a-button
-    :type="buttonType"
+    type="default"
     :size="size"
     :loading="loading"
     :class="['follow-btn', { 'is-followed': inner, 'is-mutual': isMutual }]"
@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { toggleFollowUsingPost } from '@/api/social.ts'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
@@ -39,8 +39,6 @@ const loading = ref(false)
 watch(() => props.modelValue, (v) => {
   inner.value = !!v
 })
-
-const buttonType = computed(() => (inner.value ? 'default' : 'primary'))
 
 async function onClick() {
   const me = loginUserStore.loginUser?.id
@@ -79,6 +77,22 @@ async function onClick() {
   padding-inline: 18px;
   font-weight: 600;
   transition: all 0.18s ease;
+}
+
+/* 未关注：极简线框，悬停反转为暖黑底白字 */
+.follow-btn:not(.is-followed) {
+  background: transparent;
+  border: 1px solid #d9d4cc;
+  color: #6b6560;
+  box-shadow: none;
+}
+
+.follow-btn:not(.is-followed):hover,
+.follow-btn:not(.is-followed):focus-visible {
+  background: var(--ds-action);
+  border-color: var(--ds-action);
+  color: var(--ds-action-text);
+  box-shadow: none;
 }
 .follow-btn.is-followed {
   background: rgba(139, 115, 85, 0.08);
