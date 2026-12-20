@@ -169,8 +169,17 @@ async function fetchStatusOnce(): Promise<boolean> {
       status.value = res.data.data
       errorMessage.value = ''
       if (res.data.data.status === 1) {
-        // 开通成功：刷新登录用户，导航栏徽章与到期时间同步更新
-        loginUserStore.fetchLoginUser()
+        // 开通成功：先用订单返回的到期时间即时更新登录用户，导航栏 VIP 徽章立刻出现；
+        // 再异步拉取完整用户信息兜底（头像、角色等）
+        const grantedExpire = res.data.data.vipExpireTime
+        if (grantedExpire) {
+          loginUserStore.setLoginUser({
+            ...loginUserStore.loginUser,
+            userRole: 'vip',
+            vipExpireTime: grantedExpire,
+          })
+        }
+        void loginUserStore.fetchLoginUser()
         return true
       }
       return res.data.data.status === 2

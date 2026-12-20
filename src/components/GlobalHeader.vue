@@ -37,31 +37,34 @@
 
       <!-- 右侧：全局搜索 / 账号 / 登录 -->
       <div class="header-cell header-cell--user">
-        <!-- 首页 Hero 在视口内时不显示顶栏搜索，避免与 Hero 大搜索框重复 -->
-        <template v-if="showHeaderSearch">
-          <div class="header-search-slot" :class="{ 'is-open': mobileSearchOpen }">
-            <form class="header-search" role="search" @submit.prevent="submitSearch">
-              <SearchOutlined class="header-search__icon" />
-              <input
-                v-model="headerSearchText"
-                class="header-search__input"
-                type="search"
-                placeholder="搜索图片…"
-                aria-label="搜索图片"
-                @keydown.esc="mobileSearchOpen = false"
-              />
-            </form>
-          </div>
-          <button
-            type="button"
-            class="header-search-toggle"
-            :aria-expanded="mobileSearchOpen"
-            aria-label="搜索图片"
-            @click="mobileSearchOpen = !mobileSearchOpen"
-          >
-            <SearchOutlined />
-          </button>
-        </template>
+        <!-- 全局搜索：桌面端常驻 36px 占位（首页 Hero 可见时隐藏但保留占位，避免滚动态出现/消失挤动导航）；
+             悬停或聚焦时延展为液态玻璃搜索条（覆盖右侧图标区，不推动导航） -->
+        <div
+          class="header-search-slot"
+          :class="{ 'is-open': mobileSearchOpen, 'is-hidden': !showHeaderSearch }"
+        >
+          <form class="header-search" role="search" @submit.prevent="submitSearch">
+            <SearchOutlined class="header-search__icon" />
+            <input
+              v-model="headerSearchText"
+              class="header-search__input"
+              type="search"
+              placeholder="搜索图片…"
+              aria-label="搜索图片"
+              @keydown.esc="onSearchEsc"
+            />
+          </form>
+        </div>
+        <button
+          v-if="showHeaderSearch"
+          type="button"
+          class="header-search-toggle"
+          :aria-expanded="mobileSearchOpen"
+          aria-label="搜索图片"
+          @click="mobileSearchOpen = !mobileSearchOpen"
+        >
+          <SearchOutlined />
+        </button>
         <template v-if="loginUserStore.loginUser.id">
           <MessageCenterPopover class="header-social-entry" />
           <ChatEntry class="header-social-entry" />
@@ -191,11 +194,19 @@ watch(
   { immediate: true },
 )
 
-function submitSearch() {
+function submitSearch(event?: Event) {
   const text = headerSearchText.value.trim()
   mobileSearchOpen.value = false
+  // 提交后收起搜索条，避免展开态停留在顶栏
+  ;(event?.currentTarget as HTMLElement | null)?.querySelector('input')?.blur()
   // 图库列表即首页信息流；带 query 进入时 HomePage 会自动按关键词筛选
   router.push({ path: '/', query: text ? { searchText: text } : {} })
+}
+
+/** Esc 只收起搜索条（失焦后 CSS 的 :focus-within 展开态自然结束） */
+function onSearchEsc(event: KeyboardEvent) {
+  mobileSearchOpen.value = false
+  ;(event.target as HTMLInputElement | null)?.blur()
 }
 
 const originItems = [
@@ -385,7 +396,8 @@ router.afterEach((to) => {
   max-width: var(--ds-content-max);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
+  /* 左右两列等分：中栏无论右侧搜索/账号多宽，都相对整栏居中 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   column-gap: 18px;
   width: 100%;
@@ -429,46 +441,134 @@ router.afterEach((to) => {
   flex-shrink: 0;
 }
 
-/* ---- 顶栏全局搜索：紧凑输入框常驻，窄屏收进图标面板 ---- */
+/* ---- 顶栏全局搜索：桌面常驻 36px 图标，悬停/聚焦向左延展为液态玻璃搜索条 ---- */
 .header-search-slot {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin-right: 4px;
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-right: 2px;
+  transition: opacity 0.2s ease;
+}
+
+/* 首页 Hero 可见时隐藏搜索但保留占位：滚动出现/消失不再挤动导航 */
+.header-search-slot.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .header-search {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: clamp(150px, 15vw, 210px);
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--ds-border-subtle);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: transparent;
+  transform: translateY(-50%);
+  overflow: hidden;
+  cursor: text;
   transition:
-    border-color 0.2s ease-in-out,
-    background-color 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.32s ease;
 }
 
-.header-search:focus-within {
-  border-color: var(--ds-accent);
-  background: var(--ds-glass-bg-strong);
-  box-shadow: 0 0 0 3px var(--ds-accent-soft);
+/* 未登录时右侧只有登录按钮，改为右对齐向左侧延展，避免超出顶栏右缘 */
+.header-cell--user:has(.login-btn-inline) .header-search {
+  right: 0;
+  left: auto;
+}
+
+/* 悬停 / 聚焦：宽度流动延展 + 液态玻璃材质 */
+.header-search-slot:hover .header-search,
+.header-search-slot:focus-within .header-search {
+  width: 220px;
+  padding: 0 14px 0 32px;
+  border-color: rgba(255, 255, 255, 0.72);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(246, 241, 232, 0.34) 62%, rgba(255, 255, 255, 0.46) 100%),
+    radial-gradient(140% 120% at 0% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 56%);
+  background-size: 160% 160%;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  animation: header-search-liquid 4.2s ease-in-out infinite alternate;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(121, 99, 74, 0.08),
+    0 12px 26px rgba(58, 47, 33, 0.13),
+    0 0 0 1px rgba(139, 115, 85, 0.05);
+}
+
+@keyframes header-search-liquid {
+  from {
+    background-position: 0% 40%;
+  }
+  to {
+    background-position: 100% 60%;
+  }
+}
+
+/* 液态高光：延展瞬间一次柔和流光 */
+.header-search::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.52) 48%,
+    transparent 64%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.header-search-slot:hover .header-search::after {
+  opacity: 1;
+  animation: header-search-sheen 1.1s ease-out;
+}
+
+@keyframes header-search-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
 }
 
 .header-search__icon {
+  position: absolute;
+  left: 11px;
+  z-index: 2;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ds-text-muted);
+  pointer-events: none;
+  transition: color 0.28s ease;
+}
+
+.header-search-slot:hover .header-search__icon,
+.header-search-slot:focus-within .header-search__icon {
+  color: var(--ds-accent-deep);
 }
 
 .header-search__input {
-  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   border: none;
   outline: none;
@@ -477,6 +577,13 @@ router.afterEach((to) => {
   font-size: 13px;
   line-height: 1.4;
   color: var(--ds-text-primary);
+  opacity: 0;
+  transition: opacity 0.2s ease 0.08s;
+}
+
+.header-search-slot:hover .header-search__input,
+.header-search-slot:focus-within .header-search__input {
+  opacity: 1;
 }
 
 .header-search__input::placeholder {
@@ -506,6 +613,25 @@ router.afterEach((to) => {
   color: var(--ds-accent-deep);
 }
 
+/* 搜索条展开时，右侧图标让出空间（成组淡出，玻璃条覆盖在其上） */
+.header-social-entry,
+.user-trigger-inline {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.header-cell--user:has(.header-search-slot:hover) .header-social-entry,
+.header-cell--user:has(.header-search-slot:focus-within) .header-social-entry,
+.header-cell--user:has(.header-search-slot:hover) .user-trigger-inline,
+.header-cell--user:has(.header-search-slot:focus-within) .user-trigger-inline {
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+}
+
 @media (max-width: 1023px) {
   .header-search-slot {
     position: absolute;
@@ -513,6 +639,9 @@ router.afterEach((to) => {
     left: 0;
     right: 0;
     display: none;
+    width: auto;
+    height: auto;
+    flex: initial;
     margin: 0;
     padding: 8px 16px 12px;
     background: rgba(247, 246, 240, 0.97);
@@ -522,14 +651,45 @@ router.afterEach((to) => {
     box-shadow: 0 12px 24px rgba(44, 40, 37, 0.06);
   }
 
+  .header-search-slot.is-hidden {
+    display: none;
+  }
+
   .header-search-slot.is-open {
     display: flex;
   }
 
-  .header-search {
+  .header-search,
+  .header-search-slot:hover .header-search,
+  .header-search-slot:focus-within .header-search {
+    position: static;
     width: 100%;
     height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--ds-border-subtle);
     background: var(--ds-glass-bg);
+    transform: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    gap: 8px;
+  }
+
+  .header-search::after {
+    display: none;
+  }
+
+  .header-search__icon {
+    position: static;
+    flex-shrink: 0;
+  }
+
+  .header-search__input {
+    position: static;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    padding: 0;
   }
 
   .header-search-toggle {

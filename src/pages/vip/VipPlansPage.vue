@@ -185,7 +185,13 @@ function formatDate(value?: string | number | null) {
   }).format(date)
 }
 
-onMounted(fetchPlans)
+onMounted(() => {
+  fetchPlans()
+  // 从支付结果页返回时同步一次登录用户，保证徽章与到期时间不是陈旧值
+  if (loginUserStore.loginUser?.id) {
+    void loginUserStore.fetchLoginUser()
+  }
+})
 </script>
 
 <style scoped>
